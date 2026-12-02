@@ -1,0 +1,101 @@
+@model ReportesVM
+@{
+    ViewData["Titulo"] = "Indicadores de ventas";
+    var maxVendedor = Model.PorVendedor.Count == 0 ? 1 : Model.PorVendedor.Max(f => f.Importe);
+    string[] reportes =
+    [
+        "Ventas por período, cliente y vendedor", "Indicadores de ventas", "Movimientos de un producto",
+        "Saldos pendientes por cliente", "Seguimiento de entregas", "Compras por proveedor",
+        "Existencias por categoría", "Producción y cosechas por especie", "Comisiones por vendedor",
+        "Pedidos y reservas por estado"
+    ];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Reportes</p>
+        <h1>Indicadores de ventas</h1>
+    </div>
+</div>
+
+<section class="tarjeta" style="margin-bottom:20px">
+    <form method="get" class="filtros" role="search" style="margin:0">
+        <div class="campo">
+            <label for="desde">Desde</label>
+            <input type="date" id="desde" name="desde" value="@Model.Desde.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="campo">
+            <label for="hasta">Hasta</label>
+            <input type="date" id="hasta" name="hasta" value="@Model.Hasta.ToString("yyyy-MM-dd")" />
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+    </form>
+</section>
+
+<section class="kpis" aria-label="Indicadores del período">
+    <div class="tarjeta kpi">
+        <p class="kpi-etiqueta">Cantidad de ventas</p>
+        <p class="kpi-valor">@Model.CantidadVentas</p>
+        <p class="kpi-nota">@Fmt.Fecha(Model.Desde) – @Fmt.Fecha(Model.Hasta)</p>
+    </div>
+    <div class="tarjeta kpi">
+        <p class="kpi-etiqueta">Importe acumulado</p>
+        <p class="kpi-valor">@Fmt.Crc(Model.Importe)</p>
+    </div>
+    <div class="tarjeta kpi">
+        <p class="kpi-etiqueta">Ticket promedio</p>
+        <p class="kpi-valor">@Fmt.Crc(Model.TicketPromedio)</p>
+    </div>
+</section>
+
+<div class="rejilla-2">
+    <section class="tarjeta" aria-labelledby="t-vendedor">
+        <h2 id="t-vendedor">Ventas por vendedor</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Vendedor</th><th class="num">Ventas</th><th class="num">Importe</th><th style="width:35%"><span class="sr-only">Proporción</span></th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model.PorVendedor)
+                    {
+                        var pct = (int)Math.Round(f.Importe / maxVendedor * 100);
+                        <tr>
+                            <td>@f.Etiqueta</td>
+                            <td class="num">@f.Cantidad</td>
+                            <td class="num">@Fmt.Crc(f.Importe)</td>
+                            <td><div style="height:10px;border-radius:5px;background:var(--verde);width:@(pct)%" aria-hidden="true"></div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-canal">
+        <h2 id="t-canal">Ventas por canal</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Canal</th><th class="num">Ventas</th><th class="num">Importe</th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model.PorCanal)
+                    {
+                        <tr>
+                            <td>@f.Etiqueta</td>
+                            <td class="num">@f.Cantidad</td>
+                            <td class="num">@Fmt.Crc(f.Importe)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="tarjeta mt" aria-labelledby="t-catalogo">
+    <h2 id="t-catalogo">Catálogo de reportes</h2>
+    <div class="accesos">
+        @foreach (var r in reportes)
+        {
+            <div class="acceso" style="font-weight:normal">@Html.Icono("chart") <span>@r</span></div>
+        }
+    </div>
+</section>

@@ -1,0 +1,47 @@
+@model List<Comision>
+@{
+    ViewData["Titulo"] = "Comisiones";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Facturación y pagos</p>
+        <h1>Comisiones de vendedores</h1>
+    </div>
+    @if (User.IsInRole(Roles.Administrador))
+    {
+        <div class="acciones">
+            <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("pencil") Reglas de comisión</button>
+        </div>
+    }
+</div>
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Vendedor</th><th>Período</th><th class="num">Ventas pagadas</th><th class="num">Porcentaje</th><th class="num">Comisión</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Vendedor</td>
+                        <td>@c.Periodo</td>
+                        <td class="num">@Fmt.Crc(c.VentasPagadas)</td>
+                        <td class="num">@c.Porcentaje %</td>
+                        <td class="num"><strong>@Fmt.Crc(c.Monto)</strong></td>
+                        <td>@Html.Estado(c.Estado)</td>
+                        <td>
+                            @if (c.Estado == "Por liquidar")
+                            {
+                                <button type="button" class="btn btn-secundario btn-sm"
+                                        data-confirmar="¿Liquidar @(Fmt.Crc(c.Monto)) a @(c.Vendedor) por @(c.Periodo)?">@Html.Icono("check") Liquidar</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,83 @@
+@model PuntoDeVentaVM
+@using System.Text.Json
+@{
+    ViewData["Titulo"] = "Punto de venta";
+    var opcionesJson = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Ventas y pedidos</p>
+        <h1>Punto de venta</h1>
+    </div>
+</div>
+
+<div class="pos">
+    <section class="tarjeta" aria-labelledby="titulo-productos">
+        <div class="tarjeta-encabezado">
+            <h2 id="titulo-productos">Productos</h2>
+        </div>
+        <div class="filtros">
+            <div class="campo" style="flex:1">
+                <label for="buscar-producto">Buscar producto</label>
+                <input type="search" id="buscar-producto" placeholder="Código o nombre" autocomplete="off" />
+            </div>
+        </div>
+        <div class="productos-pos" id="productos-pos" aria-live="polite"></div>
+    </section>
+
+    <section class="tarjeta carrito" aria-labelledby="titulo-carrito">
+        <h2 id="titulo-carrito">Venta actual</h2>
+        <form asp-action="PuntoDeVenta" method="post" id="form-venta" novalidate>
+            <input type="hidden" name="lineas" id="lineas" />
+
+            <div class="campo">
+                <label for="clienteId">Cliente</label>
+                <select id="clienteId" name="clienteId">
+                    <option value="">Cliente de contado</option>
+                    @foreach (var c in Model.Clientes)
+                    {
+                        <option value="@c.Id">@(c.Tipo == "Mayorista" ? c.Nombre + " (mayorista)" : c.Nombre)</option>
+                    }
+                </select>
+                <span class="ayuda" id="nota-cliente"></span>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Importe</th><th><span class="sr-only">Quitar</span></th></tr></thead>
+                    <tbody id="lineas-venta">
+                        <tr><td colspan="4" class="tabla-vacia">Seleccione productos de la lista.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="totales" aria-live="polite">
+                <div><span>Subtotal</span><span id="subtotal">₡0,00</span></div>
+                <div><span>Descuento mayorista</span><span id="descuento">₡0,00</span></div>
+                <div><span>Impuesto (13 %)</span><span id="impuesto">₡0,00</span></div>
+                <div class="total"><span>Total</span><span id="total">₡0,00</span></div>
+            </div>
+
+            <div class="campo">
+                <label for="metodoPago">Método de pago <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select id="metodoPago" name="metodoPago" required>
+                    <option value="">Seleccione…</option>
+                    <option>Efectivo</option>
+                    <option>Tarjeta</option>
+                    <option>SINPE Móvil</option>
+                    <option>Transferencia</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primario btn-bloque" id="confirmar" disabled>@Html.Icono("check") Confirmar venta</button>
+        </form>
+    </section>
+</div>
+
+<script type="application/json" id="datos-productos">@Html.Raw(JsonSerializer.Serialize(Model.Productos, opcionesJson))</script>
+<script type="application/json" id="datos-clientes">@Html.Raw(JsonSerializer.Serialize(Model.Clientes, opcionesJson))</script>
+
+@section Scripts {
+    <script src="~/js/pos.js" asp-append-version="true"></script>
+}

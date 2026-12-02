@@ -1,0 +1,64 @@
+@model ProductoForm
+@{
+    ViewData["Titulo"] = "Registrar producto";
+    var categorias = ViewBag.Categorias as string[] ?? [];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Productos">Productos</a> / Registrar</p>
+        <h1>Registrar producto</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="NuevoProducto" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Codigo">Código <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Codigo" placeholder="Ej.: PLA-005" autocomplete="off" />
+                <span asp-validation-for="Codigo" class="campo-error"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="Categoria">Categoría <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="Categoria">
+                    <option value="">Seleccione…</option>
+                    @foreach (var c in categorias)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+                <span asp-validation-for="Categoria" class="campo-error"></span>
+            </div>
+
+            <div class="campo completo">
+                <label asp-for="Nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Nombre" />
+                <span asp-validation-for="Nombre" class="campo-error"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="PrecioDetalle">Precio de venta (₡) <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="PrecioDetalle" type="number" min="0.01" step="0.01" inputmode="decimal" />
+                <span asp-validation-for="PrecioDetalle" class="campo-error"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="CostoUnitario">Costo unitario (₡) <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="CostoUnitario" type="number" min="0" step="0.01" inputmode="decimal" />
+                <span class="ayuda">Solo visible para el administrador.</span>
+                <span asp-validation-for="CostoUnitario" class="campo-error"></span>
+            </div>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Productos">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

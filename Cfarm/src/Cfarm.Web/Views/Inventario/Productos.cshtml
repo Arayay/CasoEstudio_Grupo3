@@ -1,0 +1,58 @@
+@model List<Producto>
+@{
+    ViewData["Titulo"] = "Productos";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Inventario y compras</p>
+        <h1>Productos</h1>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-primario" asp-action="NuevoProducto">@Html.Icono("plus") Registrar producto</a>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="filtros">
+        <div class="campo">
+            <label for="filtro-productos">Buscar en la lista</label>
+            <input type="search" id="filtro-productos" data-filtro-tabla="tabla-productos" placeholder="Código, nombre o categoría" />
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-productos">
+            <thead>
+                <tr>
+                    <th>Código</th><th>Nombre</th><th>Categoría</th>
+                    <th class="num">Precio de venta</th><th class="num">Costo unitario</th><th>Estado</th><th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr class="@(p.Activo ? "" : "inactivo")">
+                        <td class="nowrap">@p.Codigo</td>
+                        <td>@p.Nombre</td>
+                        <td>@p.Categoria</td>
+                        <td class="num">@Fmt.Crc(p.PrecioDetalle)</td>
+                        <td class="num">@Fmt.Crc(p.CostoUnitario)</td>
+                        <td>@Html.Estado(p.Activo ? "Activo" : "Inactivo")</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @p.Nombre">@Html.Icono("eye")</button>
+                                <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @p.Nombre">@Html.Icono("pencil")</button>
+                                @if (p.Activo)
+                                {
+                                    <button type="button" class="btn-icono" title="Desactivar" aria-label="Desactivar @p.Nombre"
+                                            data-confirmar="¿Desactivar @(p.Codigo) · @(p.Nombre)? Un producto con existencias o reservas activas no puede desactivarse. El historial se conserva.">@Html.Icono("lock")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="paginacion"><span>@Model.Count productos</span><span>Página 1 de 1</span></div>
+</section>

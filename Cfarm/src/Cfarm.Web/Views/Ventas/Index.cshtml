@@ -1,0 +1,77 @@
+@model List<Venta>
+@{
+    ViewData["Titulo"] = "Ventas";
+    var canal = ViewBag.Canal as string;
+    var canales = ViewBag.Canales as List<string> ?? [];
+    var esAdmin = User.IsInRole(Roles.Administrador);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Ventas y pedidos</p>
+        <h1>Ventas</h1>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-primario" asp-action="PuntoDeVenta">@Html.Icono("plus") Nueva venta</a>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="canal">Canal</label>
+            <select id="canal" name="canal">
+                <option value="">Todos</option>
+                @foreach (var c in canales)
+                {
+                    <option value="@c" selected="@(c == canal)">@c</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+        <div class="campo">
+            <label for="filtro-ventas">Buscar en la lista</label>
+            <input type="search" id="filtro-ventas" data-filtro-tabla="tabla-ventas" placeholder="Número, cliente o vendedor" />
+        </div>
+    </form>
+
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-ventas">
+            <thead>
+                <tr>
+                    <th>Número</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Canal</th>
+                    <th>Pago</th><th class="num">Total</th><th>Estado</th><th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr class="@(v.Estado == "Anulada" ? "inactivo" : "")">
+                        <td class="nowrap">@v.Numero</td>
+                        <td class="nowrap">@Fmt.FechaHora(v.Fecha)</td>
+                        <td>@v.Cliente</td>
+                        <td>@v.Vendedor</td>
+                        <td>@v.Canal</td>
+                        <td>@v.MetodoPago</td>
+                        <td class="num">@Fmt.Crc(v.Total)</td>
+                        <td>@Html.Estado(v.Estado)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @v.Numero">@Html.Icono("eye")</button>
+                                @if (v.Estado == "Abierta")
+                                {
+                                    <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @v.Numero">@Html.Icono("pencil")</button>
+                                }
+                                @if (esAdmin && v.Estado == "Confirmada")
+                                {
+                                    <button type="button" class="btn-icono" title="Anular" aria-label="Anular @v.Numero"
+                                            data-confirmar="¿Anular la venta @(v.Numero) por @(Fmt.Crc(v.Total))? La anulación corrige un error de registro y queda en la bitácora.">@Html.Icono("lock")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

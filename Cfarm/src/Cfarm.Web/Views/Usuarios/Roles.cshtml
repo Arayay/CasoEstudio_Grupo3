@@ -1,0 +1,64 @@
+@model List<Rol>
+@{
+    ViewData["Titulo"] = "Roles y permisos";
+    var modulos = Modulos.Todos;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Usuarios y roles</p>
+        <h1>Roles y permisos</h1>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <h2>Acceso a módulos por rol</h2>
+    <div class="tabla-contenedor">
+        <table class="tabla matriz">
+            <thead>
+                <tr>
+                    <th>Módulo</th>
+                    @foreach (var r in Model)
+                    {
+                        <th style="white-space:normal;text-align:center">@r.Nombre</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in modulos)
+                {
+                    var roles = Acceso.Lista(m.Roles);
+                    <tr>
+                        <td>@Html.Icono(m.Icono, 18) @m.Nombre</td>
+                        @foreach (var r in Model)
+                        {
+                            if (roles.Contains(r.Nombre))
+                            {
+                                <td class="si">@Html.Icono("check", 18)<span class="sr-only">Sí</span></td>
+                            }
+                            else
+                            {
+                                <td class="no">—<span class="sr-only">No</span></td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <h2>Descripción de los roles</h2>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Rol</th><th>Qué hace en el sistema</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr><td class="nowrap"><strong>@r.Nombre</strong></td><td>@r.Descripcion</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

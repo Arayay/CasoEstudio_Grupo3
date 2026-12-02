@@ -1,0 +1,11 @@
+@{
+    ViewData["Titulo"] = "Acceso denegado";
+}
+<div class="tarjeta formulario">
+    <div class="alerta alerta-error" role="alert">
+        @Html.Icono("lock")
+        <span><strong>No tiene permiso para esta operación.</strong> El servidor validó su rol y rechazó la solicitud sin mostrar datos protegidos.</span>
+    </div>
+    <p>Si necesita acceso, solicítelo al administrador del sistema.</p>
+    <a class="btn btn-secundario" asp-controller="Inicio" asp-action="Index">@Html.Icono("back") Volver al inicio</a>
+</div>

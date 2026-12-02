@@ -1,0 +1,70 @@
+@model CultivoForm
+@{
+    ViewData["Titulo"] = "Registrar cultivo";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Cultivos</a> / Registrar</p>
+        <h1>Registrar cultivo</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="Registrar" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="EspecieId">Especie <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="EspecieId" asp-items="ViewBag.Especies">
+                    <option value="">Seleccione…</option>
+                </select>
+                <span asp-validation-for="EspecieId" class="campo-error"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="EspacioId">Espacio de producción <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="EspacioId" asp-items="ViewBag.Espacios">
+                    <option value="">Seleccione…</option>
+                </select>
+                <span asp-validation-for="EspacioId" class="campo-error"></span>
+            </div>
+
+            <fieldset class="campo completo" style="border:0;padding:0;margin-inline:0">
+                <legend class="etiqueta">Tipo de producción <span class="obligatorio" aria-hidden="true">*</span></legend>
+                <div class="opciones-radio">
+                    <label><input type="radio" asp-for="TipoProduccion" value="Única" /> Producción única</label>
+                    <label><input type="radio" asp-for="TipoProduccion" value="Continua" /> Producción continua</label>
+                </div>
+                <span class="ayuda">En producción continua se pueden registrar varias cosechas del mismo cultivo.</span>
+                <span asp-validation-for="TipoProduccion" class="campo-error"></span>
+            </fieldset>
+
+            <div class="campo">
+                <label asp-for="CantidadPlantada">Cantidad plantada (unidades) <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="CantidadPlantada" type="number" min="1" step="1" inputmode="numeric" />
+                <span asp-validation-for="CantidadPlantada" class="campo-error"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="FechaInicio">Fecha de inicio <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="FechaInicio" type="date" />
+                <span asp-validation-for="FechaInicio" class="campo-error"></span>
+            </div>
+
+            <div class="campo completo">
+                <label asp-for="Observaciones">Observaciones</label>
+                <textarea asp-for="Observaciones" maxlength="300"></textarea>
+                <span asp-validation-for="Observaciones" class="campo-error"></span>
+            </div>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

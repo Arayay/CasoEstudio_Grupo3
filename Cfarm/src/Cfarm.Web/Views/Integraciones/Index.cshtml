@@ -1,0 +1,93 @@
+@model IntegracionesVM
+@{
+    ViewData["Titulo"] = "Integraciones";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    string[] plataformas = ["Mi Pyme Store", "Odoo"];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Integraciones</p>
+        <h1>Mi Pyme Store y Odoo</h1>
+    </div>
+</div>
+
+<div class="rejilla-2">
+    @foreach (var p in plataformas)
+    {
+        var ultima = Model.Historial.FirstOrDefault(s => s.Plataforma == p);
+        <section class="tarjeta">
+            <div class="tarjeta-encabezado">
+                <h2>@p</h2>
+                @if (ultima is not null)
+                {
+                    @Html.Estado(ultima.Resultado)
+                }
+            </div>
+            <p class="texto-suave">@(p == "Odoo" ? "Clientes mayoristas, pedidos y existencias." : "Ventas minoristas, productos y existencias.")</p>
+            @if (ultima is not null)
+            {
+                <p>Última sincronización: <strong>@Fmt.FechaHora(ultima.Fecha)</strong> (@Fmt.Hace(ultima.Fecha)) · @ultima.Entidad</p>
+            }
+            @if (esAdmin)
+            {
+                <form asp-action="Sincronizar" method="post">
+                    <input type="hidden" name="plataforma" value="@p" />
+                    <button type="submit" class="btn btn-secundario btn-sm">@Html.Icono("sync") Sincronizar ahora</button>
+                </form>
+            }
+        </section>
+    }
+</div>
+
+@if (esAdmin)
+{
+    <section class="tarjeta mt" aria-labelledby="t-historial">
+        <h2 id="t-historial">Historial de sincronizaciones</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Plataforma</th><th>Tipo</th><th>Información</th><th class="num">Procesados</th><th class="num">Errores</th><th>Resultado</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Historial)
+                    {
+                        <tr>
+                            <td class="nowrap">@Fmt.FechaHora(s.Fecha)</td>
+                            <td>@s.Plataforma</td>
+                            <td>@s.Tipo</td>
+                            <td>@s.Entidad</td>
+                            <td class="num">@s.Procesados</td>
+                            <td class="num">@s.Errores</td>
+                            <td>@Html.Estado(s.Resultado)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-errores">
+        <h2 id="t-errores">Errores de sincronización</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Plataforma</th><th>Registro</th><th>Identificador de origen</th><th>Mensaje</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Model.Errores)
+                    {
+                        <tr class="@(e.Estado == "Sin resolver" ? "resaltado" : "")">
+                            <td class="nowrap">@Fmt.FechaHora(e.Fecha)</td>
+                            <td>@e.Plataforma</td>
+                            <td>@e.Entidad</td>
+                            <td class="nowrap">@e.IdOrigen</td>
+                            <td>@e.Mensaje</td>
+                            <td>@Html.Estado(e.Estado)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    <div class="alerta alerta-info mt">@Html.Icono("eye") <span>Su rol permite consultar la información sincronizada. El historial y los errores son visibles para el administrador.</span></div>
+}

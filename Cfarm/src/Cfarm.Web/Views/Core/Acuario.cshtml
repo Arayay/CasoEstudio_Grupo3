@@ -1,0 +1,91 @@
+@model AcuarioDetalleVM
+@{
+    var a = Model.Acuario;
+    ViewData["Titulo"] = a.Nombre;
+    var lecturas = Model.Lecturas;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Acuarios</a> / Historial</p>
+        <h1>@a.Nombre</h1>
+        <p class="descripcion">@a.Ubicacion · Últimas 24 horas · Lecturas cada 30 minutos</p>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Volver</a>
+    </div>
+</div>
+
+@if (lecturas.Count == 0)
+{
+    <div class="alerta alerta-info">@Html.Icono("alert") <span>Este acuario aún no tiene lecturas registradas.</span></div>
+}
+else
+{
+    var temperaturas = lecturas.Select(l => (l.Fecha, l.Temperatura)).ToList();
+    var humedades = lecturas.Select(l => (l.Fecha, l.Humedad)).ToList();
+
+    <div class="rejilla-2">
+        <section class="tarjeta" aria-labelledby="g-temp">
+            <h2 id="g-temp">Temperatura ambiental (°C)</h2>
+            @(GraficoSvg.Lineas(temperaturas, a.TempMin, a.TempMax,
+                $"Temperatura entre {Fmt.Numero(lecturas.Min(l => l.Temperatura))} y {Fmt.Numero(lecturas.Max(l => l.Temperatura))} grados; rango aceptable de {a.TempMin} a {a.TempMax}."))
+            <p class="ayuda">La banda verde indica el rango aceptable definido para el acuario.</p>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="g-hum">
+            <h2 id="g-hum">Humedad ambiental (%)</h2>
+            @(GraficoSvg.Lineas(humedades, a.HumMin, a.HumMax,
+                $"Humedad entre {Fmt.Numero(lecturas.Min(l => l.Humedad))} y {Fmt.Numero(lecturas.Max(l => l.Humedad))} por ciento; rango aceptable de {a.HumMin} a {a.HumMax}.", azul: true))
+            <p class="ayuda">La banda verde indica el rango aceptable definido para el acuario.</p>
+        </section>
+    </div>
+}
+
+<div class="rejilla-2 mt">
+    <section class="tarjeta" aria-labelledby="t-disp">
+        <h2 id="t-disp">Dispositivos</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Dispositivo</th><th>Tipo</th><th>Estado</th><th>Último reporte</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Dispositivos)
+                    {
+                        <tr>
+                            <td>
+                                @d.Nombre
+                                @if (d.Error is not null)
+                                {
+                                    <div class="texto-error" style="font-size:13px">@d.Error</div>
+                                }
+                            </td>
+                            <td>@d.Tipo</td>
+                            <td>@Html.Estado(d.Conectado ? (d.EstadoLuz ?? "Conectado") : "Desconectado")</td>
+                            <td class="nowrap">@Fmt.FechaHora(d.UltimoReporte)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-lect">
+        <h2 id="t-lect">Lecturas recientes</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Fecha y hora</th><th class="num">Temp. (°C)</th><th class="num">Humedad (%)</th></tr></thead>
+                <tbody>
+                    @foreach (var l in lecturas.OrderByDescending(x => x.Fecha).Take(10))
+                    {
+                        var fuera = l.Temperatura > a.TempMax || l.Temperatura < a.TempMin || l.Humedad > a.HumMax || l.Humedad < a.HumMin;
+                        <tr class="@(fuera ? "resaltado" : "")">
+                            <td class="nowrap">@Fmt.FechaHora(l.Fecha)</td>
+                            <td class="num">@Fmt.Numero(l.Temperatura)</td>
+                            <td class="num">@Fmt.Numero(l.Humedad)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

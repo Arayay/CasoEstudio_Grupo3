@@ -1,0 +1,63 @@
+@model LoginForm
+@{
+    Layout = null;
+    var usuariosDemo = ViewBag.UsuariosDemo as List<Usuario> ?? [];
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iniciar sesión · Cfarm</title>
+    <partial name="_Fuentes" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="pagina-login">
+    <partial name="_Iconos" />
+    <main class="login-caja">
+        <div class="login-marca">
+            <partial name="_Logo" model="@("grande")" />
+            <h1>Sistema Integral de Gestión</h1>
+        </div>
+
+        <div class="tarjeta">
+            <h2>Iniciar sesión</h2>
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+                <div class="campo">
+                    <label asp-for="Usuario">Usuario <span class="obligatorio" aria-hidden="true">*</span></label>
+                    <input asp-for="Usuario" autocomplete="username" autofocus />
+                    <span asp-validation-for="Usuario" class="campo-error"></span>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Clave">Contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
+                    <input asp-for="Clave" autocomplete="current-password" />
+                    <span asp-validation-for="Clave" class="campo-error"></span>
+                </div>
+
+                <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+                <button type="submit" class="btn btn-primario btn-bloque">Iniciar sesión</button>
+            </form>
+            <a class="enlace-secundario" asp-action="RecuperarClave">¿Olvidó su contraseña?</a>
+        </div>
+
+        <details class="usuarios-demo tarjeta">
+            <summary>Usuarios de prueba</summary>
+            <p class="texto-suave">Seleccione un usuario para ver el menú de cada rol.</p>
+            <table>
+                @foreach (var u in usuariosDemo)
+                {
+                    <tr>
+                        <td><button type="button" data-usar-usuario="@u.NombreUsuario">@u.NombreUsuario</button></td>
+                        <td>@u.Rol</td>
+                    </tr>
+                }
+            </table>
+        </details>
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

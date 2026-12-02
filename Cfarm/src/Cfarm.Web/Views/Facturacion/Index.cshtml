@@ -1,0 +1,48 @@
+@model List<Factura>
+@{
+    ViewData["Titulo"] = "Facturas electrónicas";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Facturación y pagos</p>
+        <h1>Facturas electrónicas</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar pago</button>
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("receipt") Generar factura</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Consecutivo</th><th>Fecha</th><th>Cliente</th><th>Condición</th>
+                    <th class="num">Total</th><th class="num">Saldo</th><th>Hacienda</th><th>Pago</th><th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="nowrap" style="font-family:monospace">@f.Consecutivo</td>
+                        <td class="nowrap">@Fmt.FechaHora(f.Fecha)</td>
+                        <td>@f.Cliente</td>
+                        <td>@f.Condicion</td>
+                        <td class="num">@Fmt.Crc(f.Total)</td>
+                        <td class="num">@Fmt.Crc(f.Saldo)</td>
+                        <td>@Html.Estado(f.EstadoHacienda)</td>
+                        <td>@Html.Estado(f.EstadoPago)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver comprobante" aria-label="Ver comprobante @f.Consecutivo">@Html.Icono("eye")</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

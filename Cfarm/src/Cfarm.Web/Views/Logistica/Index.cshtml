@@ -1,0 +1,57 @@
+@model List<Entrega>
+@{
+    ViewData["Titulo"] = "Entregas";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Entregas</p>
+        <h1>Entregas a domicilio</h1>
+    </div>
+    @if (esAdmin)
+    {
+        <div class="acciones">
+            <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("truck") Programar entrega</button>
+        </div>
+    }
+</div>
+
+<section class="tarjeta">
+    <div class="filtros">
+        <div class="campo">
+            <label for="filtro-entregas">Buscar en la lista</label>
+            <input type="search" id="filtro-entregas" data-filtro-tabla="tabla-entregas" placeholder="Pedido, cliente o estado" />
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-entregas">
+            <thead>
+                <tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Fecha</th><th>Responsable</th><th>Estado</th><th>Observación</th><th><span class="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="nowrap">@e.Pedido</td>
+                        <td>@e.Cliente</td>
+                        <td>@e.Direccion</td>
+                        <td class="nowrap">@Fmt.Fecha(e.Fecha)</td>
+                        <td>@e.ResponsableNombre</td>
+                        <td>@Html.Estado(e.Estado)</td>
+                        <td>@(e.Observacion ?? "—")</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Historial de cambios" aria-label="Historial de la entrega del pedido @e.Pedido">@Html.Icono("eye")</button>
+                                @if (esAdmin && e.Estado is "Programada" or "Reprogramada")
+                                {
+                                    <button type="button" class="btn-icono" title="Reprogramar o reasignar" aria-label="Reprogramar entrega del pedido @e.Pedido">@Html.Icono("pencil")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

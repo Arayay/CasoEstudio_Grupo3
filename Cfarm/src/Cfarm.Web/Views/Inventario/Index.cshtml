@@ -1,0 +1,85 @@
+@model List<ExistenciaVM>
+@{
+    ViewData["Titulo"] = "Existencias";
+    var categoria = ViewBag.Categoria as string;
+    var categorias = ViewBag.Categorias as string[] ?? [];
+    var faltantes = Model.Count(e => e.Existencia.Faltante);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Inventario y compras</p>
+        <h1>Existencias</h1>
+    </div>
+    @if (User.IsInRole(Roles.Administrador))
+    {
+        <div class="acciones">
+            <a class="btn btn-secundario" asp-action="Productos">@Html.Icono("box") Productos</a>
+        </div>
+    }
+</div>
+
+@if (faltantes > 0)
+{
+    <div class="alerta alerta-aviso" role="status">
+        @Html.Icono("alert")
+        <span>@faltantes producto(s) tienen menos unidades físicas que reservadas. Se conservan las reservas y no se muestran unidades disponibles para nuevas ventas.</span>
+    </div>
+}
+
+<section class="tarjeta">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (var c in categorias)
+                {
+                    <option value="@c" selected="@(c == categoria)">@c</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+        <div class="campo">
+            <label for="filtro-existencias">Buscar en la lista</label>
+            <input type="search" id="filtro-existencias" data-filtro-tabla="tabla-existencias" placeholder="Código, nombre o ubicación" />
+        </div>
+    </form>
+
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-existencias">
+            <thead>
+                <tr>
+                    <th>Código</th><th>Producto</th><th>Categoría</th><th>Ubicación</th>
+                    <th class="num">Física</th><th class="num">Reservada</th><th class="num">Disponible</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model)
+                {
+                    <tr class="@(x.Existencia.Faltante ? "resaltado" : "")">
+                        <td class="nowrap">@x.Producto.Codigo</td>
+                        <td>@x.Producto.Nombre</td>
+                        <td>@x.Producto.Categoria</td>
+                        <td>@x.Existencia.Ubicacion</td>
+                        <td class="num">@x.Existencia.Fisica</td>
+                        <td class="num">@x.Existencia.Reservada</td>
+                        <td class="num">
+                            @if (x.Existencia.Faltante)
+                            {
+                                <span class="texto-aviso">0 · faltan @(x.Existencia.Reservada - x.Existencia.Fisica)</span>
+                            }
+                            else
+                            {
+                                <strong>@x.Existencia.Disponible</strong>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!User.IsInRole(Roles.Administrador))
+    {
+    }
+</section>

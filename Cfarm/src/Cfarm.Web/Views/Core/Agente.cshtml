@@ -1,0 +1,44 @@
+@model List<FuncionAgente>
+@{
+    ViewData["Titulo"] = "Agente de IA";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">IA y Acuarios</p>
+        <h1>Agente de IA</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("pencil") Reglas y ejemplos</button>
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("check") Validar versión</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="tarjeta-encabezado">
+        <h2>Funciones y programación</h2>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Función</th><th class="num">Versión</th><th>Validación</th>
+                    <th class="num">Intervalo</th><th>Próxima ejecución</th><th>Último resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td>@f.Nombre</td>
+                        <td class="num">v@(f.Version)</td>
+                        <td>@Html.Estado(f.Estado)</td>
+                        <td class="num">@f.IntervaloMinutos min</td>
+                        <td class="nowrap">@(f.ProximaEjecucion is DateTime p ? Fmt.FechaHora(p) : "No programada")</td>
+                        <td>@Html.Estado(f.UltimoResultado)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

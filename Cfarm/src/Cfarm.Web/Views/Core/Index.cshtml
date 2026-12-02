@@ -1,0 +1,93 @@
+@model List<AcuarioResumenVM>
+@{
+    ViewData["Titulo"] = "Acuarios";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">IA y Acuarios</p>
+        <h1>Monitoreo de acuarios</h1>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-secundario" asp-action="Agente">@Html.Icono("cpu") Agente de IA</a>
+    </div>
+</div>
+
+<div class="acuarios">
+    @foreach (var r in Model)
+    {
+        var a = r.Acuario;
+        var tempFuera = r.Ultima is not null && (r.Ultima.Temperatura < a.TempMin || r.Ultima.Temperatura > a.TempMax);
+        var humFuera = r.Ultima is not null && (r.Ultima.Humedad < a.HumMin || r.Ultima.Humedad > a.HumMax);
+        var desconectados = r.Dispositivos.Count(d => !d.Conectado);
+
+        <article class="tarjeta acuario @(r.FueraDeRango ? "alerta-borde" : "")">
+            <div class="acuario-titulo">
+                <div>
+                    <h2>@a.Nombre</h2>
+                    <span class="texto-suave">@a.Ubicacion</span>
+                </div>
+                @if (r.FueraDeRango)
+                {
+                    @Html.Estado("Fuera de rango")
+                }
+                else if (desconectados > 0)
+                {
+                    @Html.Estado("Con advertencias")
+                }
+                else
+                {
+                    @Html.Estado("En rango")
+                }
+            </div>
+
+            @if (r.Ultima is not null)
+            {
+                <div class="lecturas">
+                    <div class="lectura @(tempFuera ? "fuera" : "")">
+                        @Html.Icono("thermo", 24)
+                        <div>
+                            <div class="lectura-valor">@Fmt.Numero(r.Ultima.Temperatura) °C</div>
+                            <div class="lectura-etiqueta">Rango @a.TempMin–@a.TempMax °C</div>
+                        </div>
+                    </div>
+                    <div class="lectura @(humFuera ? "fuera" : "")">
+                        @Html.Icono("drop", 24)
+                        <div>
+                            <div class="lectura-valor">@Fmt.Numero(r.Ultima.Humedad) %</div>
+                            <div class="lectura-etiqueta">Rango @a.HumMin–@a.HumMax %</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="texto-suave" style="margin:0;font-size:14px">Última lectura: @Fmt.FechaHora(r.Ultima.Fecha) (@Fmt.Hace(r.Ultima.Fecha))</p>
+            }
+            else
+            {
+                <p class="texto-suave">Sin lecturas registradas.</p>
+            }
+
+            <ul class="dispositivos">
+                @foreach (var d in r.Dispositivos)
+                {
+                    <li>
+                        <span>@Html.Icono(d.Tipo == "Luminaria" ? "sun" : "thermo", 16) @d.Nombre</span>
+                        @if (!d.Conectado)
+                        {
+                            @Html.Estado("Desconectado")
+                        }
+                        else if (d.EstadoLuz is not null)
+                        {
+                            @Html.Estado(d.EstadoLuz)
+                        }
+                        else
+                        {
+                            @Html.Estado("Conectado")
+                        }
+                    </li>
+                }
+            </ul>
+
+            <a class="btn btn-secundario btn-sm" asp-action="Acuario" asp-route-id="@a.Id">@Html.Icono("eye") Ver historial</a>
+        </article>
+    }
+</div>

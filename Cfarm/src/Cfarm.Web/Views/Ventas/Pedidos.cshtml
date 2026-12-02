@@ -1,0 +1,71 @@
+@model List<Pedido>
+@{
+    ViewData["Titulo"] = "Pedidos";
+    var estado = ViewBag.Estado as string;
+    string[] estados = ["Pendiente", "Preparación", "Listo para retiro", "En ruta", "Completado", "Cancelado"];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Ventas y pedidos</p>
+        <h1>Pedidos</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar pedido</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in estados)
+                {
+                    <option value="@e" selected="@(e == estado)">@e</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+    </form>
+
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Número</th><th>Fecha</th><th>Cliente</th><th>Origen</th><th>Entrega</th>
+                    <th>Fecha acordada</th><th class="num">Total</th><th>Estado</th><th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="9" class="tabla-vacia">No hay pedidos con ese estado.</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr class="@(p.Estado == "Cancelado" ? "inactivo" : "")">
+                        <td class="nowrap">@p.Numero</td>
+                        <td class="nowrap">@Fmt.Fecha(p.Fecha)</td>
+                        <td>@p.Cliente</td>
+                        <td>@p.Origen</td>
+                        <td>@p.TipoEntrega</td>
+                        <td class="nowrap">@Fmt.Fecha(p.FechaAcordada)</td>
+                        <td class="num">@Fmt.Crc(p.Total)</td>
+                        <td>@Html.Estado(p.Estado)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @p.Numero">@Html.Icono("eye")</button>
+                                @if (p.Estado == "Listo para retiro")
+                                {
+                                    <button type="button" class="btn-icono" title="Registrar retiro" aria-label="Registrar retiro de @p.Numero">@Html.Icono("check")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

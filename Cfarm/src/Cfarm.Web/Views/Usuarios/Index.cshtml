@@ -1,0 +1,53 @@
+@model List<Usuario>
+@{
+    ViewData["Titulo"] = "Usuarios";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Usuarios y roles</p>
+        <h1>Usuarios</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar usuario</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="filtros">
+        <div class="campo">
+            <label for="filtro-usuarios">Buscar en la lista</label>
+            <input type="search" id="filtro-usuarios" data-filtro-tabla="tabla-usuarios" placeholder="Nombre, usuario o rol" />
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-usuarios">
+            <thead>
+                <tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr class="@(u.Activo ? "" : "inactivo")">
+                        <td>@u.NombreCompleto</td>
+                        <td class="nowrap">@u.NombreUsuario</td>
+                        <td>@u.Correo</td>
+                        <td>@u.Rol</td>
+                        <td class="nowrap">@(u.UltimoAcceso is DateTime d ? Fmt.FechaHora(d) : "—")</td>
+                        <td>@Html.Estado(u.Activo ? "Activo" : "Inactivo")</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @u.NombreCompleto">@Html.Icono("pencil")</button>
+                                @if (u.Activo && u.NombreUsuario != User.Identity?.Name)
+                                {
+                                    <button type="button" class="btn-icono" title="Desactivar" aria-label="Desactivar @u.NombreCompleto"
+                                            data-confirmar="¿Desactivar la cuenta de @(u.NombreCompleto)? No podrá iniciar sesión; su historial se conserva.">@Html.Icono("lock")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

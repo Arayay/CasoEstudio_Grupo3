@@ -1,0 +1,80 @@
+@model List<Cultivo>
+@{
+    ViewData["Titulo"] = "Cultivos";
+    var estado = ViewBag.Estado as string;
+    var buscar = ViewBag.Buscar as string;
+    string[] estados = ["En proceso", "Finalizado", "Cancelado"];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Producción de plantas</p>
+        <h1>Cultivos</h1>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-primario" asp-action="Registrar">@Html.Icono("plus") Registrar cultivo</a>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="buscar">Buscar</label>
+            <input type="search" id="buscar" name="buscar" value="@buscar" placeholder="Código o especie" />
+        </div>
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in estados)
+                {
+                    <option value="@e" selected="@(e == estado)">@e</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+    </form>
+
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Código</th><th>Especie</th><th>Espacio</th><th>Tipo</th>
+                    <th class="num">Plantadas</th><th class="num">Pérdidas</th><th class="num">Cosechadas</th>
+                    <th class="num">Pend. ingreso</th><th>Etapa</th><th>Inicio</th><th>Estado</th><th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="12" class="tabla-vacia">No hay cultivos que coincidan con la consulta.</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    <tr class="@(c.Estado == "Cancelado" ? "inactivo" : "")">
+                        <td class="nowrap">@c.Codigo</td>
+                        <td>@c.Especie</td>
+                        <td>@c.Espacio</td>
+                        <td>@c.TipoProduccion</td>
+                        <td class="num">@c.CantidadPlantada</td>
+                        <td class="num">@c.Perdidas</td>
+                        <td class="num">@c.Cosechadas</td>
+                        <td class="num">@(c.PendientesDeIngreso > 0 ? c.PendientesDeIngreso.ToString() : "—")</td>
+                        <td>@Html.Estado(c.Etapa)</td>
+                        <td class="nowrap">@Fmt.Fecha(c.FechaInicio)</td>
+                        <td>@Html.Estado(c.Estado)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @c.Codigo">@Html.Icono("eye")</button>
+                                @if (c.Estado == "En proceso")
+                                {
+                                    <button type="button" class="btn-icono" title="Actualizar etapa" aria-label="Actualizar etapa de @c.Codigo">@Html.Icono("pencil")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

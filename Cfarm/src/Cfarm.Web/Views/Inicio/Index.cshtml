@@ -1,0 +1,121 @@
+@model InicioVM
+@{
+    ViewData["Titulo"] = "Inicio";
+    var nombre = User.FindFirst("NombreCompleto")?.Value ?? User.Identity?.Name;
+    var esComercial = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Vendedor) || User.IsInRole(Roles.Colaborador);
+    var modulos = Modulos.ParaUsuario(User).ToList();
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">@Fmt.Fecha(DateTime.Today)</p>
+        <h1>Hola, @nombre</h1>
+    </div>
+    @if (esComercial)
+    {
+        <div class="acciones">
+            <a class="btn btn-primario" asp-controller="Ventas" asp-action="PuntoDeVenta">@Html.Icono("plus") Nueva venta</a>
+        </div>
+    }
+</div>
+
+@if (esComercial)
+{
+    <section class="kpis" aria-label="Indicadores del día">
+        <div class="tarjeta kpi">
+            <p class="kpi-etiqueta">Ventas de hoy</p>
+            <p class="kpi-valor">@Model.VentasHoy</p>
+            <p class="kpi-nota">Confirmadas</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="kpi-etiqueta">Importe de hoy</p>
+            <p class="kpi-valor">@Fmt.Crc(Model.ImporteHoy)</p>
+            <p class="kpi-nota">Ticket promedio @Fmt.Crc(Model.TicketPromedio)</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="kpi-etiqueta">Pedidos por atender</p>
+            <p class="kpi-valor">@Model.PedidosPendientes</p>
+            <p class="kpi-nota">Pendientes, en preparación o listos</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="kpi-etiqueta">Entregas de hoy</p>
+            <p class="kpi-valor">@Model.EntregasHoy</p>
+            <p class="kpi-nota">Sin completar</p>
+        </div>
+    </section>
+}
+
+<div class="rejilla-2">
+    @if (User.IsInRole(Roles.Administrador))
+    {
+        <section class="tarjeta" aria-labelledby="titulo-alertas">
+            <div class="tarjeta-encabezado">
+                <h2 id="titulo-alertas">Alertas</h2>
+                <span class="badge badge-@(Model.Alertas.Any(a => a.Tipo == "error") ? "error" : "aviso")">@Model.Alertas.Count activas</span>
+            </div>
+            @if (Model.Alertas.Count == 0)
+            {
+                <p class="texto-suave">No hay alertas.</p>
+            }
+            else
+            {
+                <ul class="lista-alertas">
+                    @foreach (var a in Model.Alertas)
+                    {
+                        <li>
+                            <span class="@a.Tipo">@Html.Icono("alert")</span>
+                            <span>
+                                @a.Mensaje
+                                @if (a.Controlador is not null)
+                                {
+                                    <a asp-controller="@a.Controlador" asp-action="@a.Accion" asp-route-id="@a.Id">Revisar</a>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+
+    @if (esComercial)
+    {
+        <section class="tarjeta" aria-labelledby="titulo-ventas">
+            <div class="tarjeta-encabezado">
+                <h2 id="titulo-ventas">Últimas ventas</h2>
+                <a asp-controller="Ventas" asp-action="Index">Ver todas</a>
+            </div>
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <thead>
+                        <tr><th>Número</th><th>Cliente</th><th>Canal</th><th class="num">Total</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.UltimasVentas)
+                        {
+                            <tr>
+                                <td class="nowrap">@v.Numero</td>
+                                <td>@v.Cliente</td>
+                                <td>@v.Canal</td>
+                                <td class="num">@Fmt.Crc(v.Total)</td>
+                                <td>@Html.Estado(v.Estado)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>
+
+<section class="mt" aria-labelledby="titulo-accesos">
+    <h2 id="titulo-accesos">Sus módulos</h2>
+    <div class="accesos">
+        @foreach (var m in modulos)
+        {
+            <a class="acceso" asp-controller="@m.Controlador" asp-action="@m.OpcionesPara(User).First().Accion">
+                @Html.Icono(m.Icono, 24) <span>@m.Nombre</span>
+            </a>
+        }
+    </div>
+</section>

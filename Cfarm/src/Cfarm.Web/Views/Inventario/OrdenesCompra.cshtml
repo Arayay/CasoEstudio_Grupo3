@@ -1,0 +1,46 @@
+@model List<OrdenCompra>
+@{
+    ViewData["Titulo"] = "Órdenes de compra";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Inventario y compras</p>
+        <h1>Órdenes de compra</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("cart") Registrar orden</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Número</th><th>Fecha</th><th>Proveedor</th><th class="num">Líneas</th><th class="num">Total</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr class="@(o.Estado == "Cancelada" ? "inactivo" : "")">
+                        <td class="nowrap">@o.Numero</td>
+                        <td class="nowrap">@Fmt.Fecha(o.Fecha)</td>
+                        <td>@o.Proveedor</td>
+                        <td class="num">@o.Lineas</td>
+                        <td class="num">@Fmt.Crc(o.Total)</td>
+                        <td>@Html.Estado(o.Estado)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @o.Numero">@Html.Icono("eye")</button>
+                                @if (o.Estado is "Enviada" or "Parcial")
+                                {
+                                    <button type="button" class="btn-icono" title="Registrar recepción" aria-label="Registrar recepción de @o.Numero">@Html.Icono("box")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,106 @@
+@using System.Security.Claims
+@{
+    var modulos = Modulos.ParaUsuario(User).ToList();
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var nombre = User.FindFirst("NombreCompleto")?.Value ?? User.Identity?.Name;
+    var rol = User.FindFirst(ClaimTypes.Role)?.Value;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Titulo"] · Cfarm</title>
+    <partial name="_Fuentes" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_Iconos" />
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <div class="app">
+        <header class="barra-superior">
+            <button type="button" class="btn-icono boton-menu" data-accion="menu"
+                    aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="menu-lateral">
+                @Html.Icono("menu", 24)
+            </button>
+            <a class="marca" asp-controller="Inicio" asp-action="Index">
+                <partial name="_Logo" model="@("")" />
+                <span class="marca-separador" aria-hidden="true"></span>
+                <span class="marca-sub">Sistema Integral de Gestión</span>
+            </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="usuario">
+                    <div class="usuario-datos">
+                        <span class="usuario-nombre">@nombre</span>
+                        <span class="usuario-rol">@rol</span>
+                    </div>
+                    <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                        <button type="submit" class="btn btn-secundario btn-sm">
+                            @Html.Icono("logout") <span class="ocultar-movil">Cerrar sesión</span>
+                        </button>
+                    </form>
+                </div>
+            }
+        </header>
+
+        <nav id="menu-lateral" class="menu-lateral" aria-label="Módulos">
+            <ul class="menu">
+                <li>
+                    <a class="menu-enlace @(controlador == "Inicio" ? "activo" : "")" asp-controller="Inicio" asp-action="Index">
+                        @Html.Icono("home") <span>Inicio</span>
+                    </a>
+                </li>
+                @foreach (var m in modulos)
+                {
+                    var opciones = m.OpcionesPara(User).ToList();
+                    var activo = m.Controlador == controlador;
+                    <li>
+                        <a class="menu-enlace @(activo ? "activo" : "")" asp-controller="@m.Controlador" asp-action="@opciones[0].Accion"
+                           aria-current="@(activo ? "true" : null)">
+                            @Html.Icono(m.Icono) <span>@m.Nombre</span>
+                        </a>
+                        @if (activo && opciones.Count > 1)
+                        {
+                            <ul class="submenu">
+                                @foreach (var o in opciones)
+                                {
+                                    <li>
+                                        <a class="@(o.Accion == accion ? "activo" : "")" asp-controller="@m.Controlador" asp-action="@o.Accion"
+                                           aria-current="@(o.Accion == accion ? "page" : null)">@o.Texto</a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <main id="contenido" class="contenido" tabindex="-1">
+          <div class="contenido-interno">
+            @if (TempData["Exito"] is string exito)
+            {
+                <div class="alerta alerta-ok" role="status">@Html.Icono("check") <span>@exito</span></div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alerta alerta-error" role="alert">@Html.Icono("alert") <span>@error</span></div>
+            }
+
+            @RenderBody()
+
+            <footer class="pie">
+                © @DateTime.Today.Year Cfarm · Aquarium Plants · Sistema Integral de Gestión
+            </footer>
+          </div>
+        </main>
+    </div>
+    <div class="velo" data-accion="cerrar-menu" hidden></div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

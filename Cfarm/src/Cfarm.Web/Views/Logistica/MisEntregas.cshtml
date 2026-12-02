@@ -1,0 +1,47 @@
+@model List<Entrega>
+@{
+    ViewData["Titulo"] = "Mis entregas";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Entregas</p>
+        <h1>Mis entregas</h1>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alerta alerta-info">@Html.Icono("check") <span>No tiene entregas pendientes.</span></div>
+}
+
+<div class="acuarios">
+    @foreach (var e in Model)
+    {
+        <article class="tarjeta acuario">
+            <div class="acuario-titulo">
+                <div>
+                    <h2>@e.Cliente</h2>
+                    <span class="texto-suave">Pedido @e.Pedido · @Fmt.Fecha(e.Fecha)</span>
+                </div>
+                @Html.Estado(e.Estado)
+            </div>
+            <p style="margin:0">@Html.Icono("truck", 18) @e.Direccion</p>
+            @if (e.Observacion is not null)
+            {
+                <p class="texto-suave" style="margin:0">@e.Observacion</p>
+            }
+            <div class="acciones">
+                @if (e.Estado is "Programada" or "Reprogramada")
+                {
+                    <button type="button" class="btn btn-primario btn-sm">@Html.Icono("truck") Salir a ruta</button>
+                }
+                @if (e.Estado == "En ruta")
+                {
+                    <button type="button" class="btn btn-primario btn-sm" data-confirmar="¿Marcar como entregado el pedido @(e.Pedido)?">@Html.Icono("check") Entregado</button>
+                    <button type="button" class="btn btn-peligro btn-sm" data-confirmar="¿Registrar que el pedido @(e.Pedido) no pudo entregarse?">@Html.Icono("alert") No entregado</button>
+                }
+            </div>
+        </article>
+    }
+</div>

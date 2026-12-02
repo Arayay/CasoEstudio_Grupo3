@@ -1,0 +1,51 @@
+@model List<Especie>
+@{
+    ViewData["Titulo"] = "Especies";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Producción de plantas</p>
+        <h1>Especies de plantas acuáticas</h1>
+    </div>
+    <div class="acciones">
+        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar especie</button>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <div class="filtros">
+        <div class="campo">
+            <label for="filtro-especies">Buscar en la lista</label>
+            <input type="search" id="filtro-especies" data-filtro-tabla="tabla-especies" placeholder="Nombre científico o común" />
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-especies">
+            <thead>
+                <tr><th>Nombre científico</th><th>Nombre común</th><th class="num">Días estimados a venta</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr class="@(e.Activa ? "" : "inactivo")">
+                        <td><em>@e.NombreCientifico</em></td>
+                        <td>@e.NombreComun</td>
+                        <td class="num">@e.DiasEstimados</td>
+                        <td>@Html.Estado(e.Activa ? "Activa" : "Inactiva")</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @e.NombreComun">@Html.Icono("pencil")</button>
+                                @if (e.Activa)
+                                {
+                                    <button type="button" class="btn-icono" title="Desactivar" aria-label="Desactivar @e.NombreComun"
+                                            data-confirmar="¿Desactivar la especie @(e.NombreComun)? No podrá usarse en cultivos nuevos; su historial se conserva.">@Html.Icono("lock")</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

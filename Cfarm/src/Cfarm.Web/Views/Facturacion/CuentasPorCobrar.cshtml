@@ -1,0 +1,52 @@
+@model List<Factura>
+@{
+    ViewData["Titulo"] = "Cuentas por cobrar";
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+    var total = Model.Sum(f => f.Saldo);
+    var vencido = Model.Where(f => f.Vencimiento < hoy).Sum(f => f.Saldo);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Facturación y pagos</p>
+        <h1>Cuentas por cobrar</h1>
+    </div>
+</div>
+
+<section class="kpis">
+    <div class="tarjeta kpi">
+        <p class="kpi-etiqueta">Saldo total por cobrar</p>
+        <p class="kpi-valor">@Fmt.Crc(total)</p>
+        <p class="kpi-nota">@Model.Count facturas</p>
+    </div>
+    <div class="tarjeta kpi">
+        <p class="kpi-etiqueta">Saldo vencido</p>
+        <p class="kpi-valor texto-error">@Fmt.Crc(vencido)</p>
+        <p class="kpi-nota">Requiere seguimiento</p>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Cliente</th><th>Factura</th><th>Emisión</th><th>Vencimiento</th><th class="num">Total</th><th class="num">Saldo</th><th>Situación</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    var situacion = f.Vencimiento < hoy ? "Vencida" : f.Vencimiento <= hoy.AddDays(7) ? "Por vencer" : "Pendiente";
+                    <tr class="@(situacion == "Vencida" ? "resaltado" : "")">
+                        <td>@f.Cliente</td>
+                        <td class="nowrap">…@(f.Consecutivo[^6..])</td>
+                        <td class="nowrap">@Fmt.Fecha(f.Fecha)</td>
+                        <td class="nowrap">@(f.Vencimiento is DateOnly v ? Fmt.Fecha(v) : "—")</td>
+                        <td class="num">@Fmt.Crc(f.Total)</td>
+                        <td class="num"><strong>@Fmt.Crc(f.Saldo)</strong></td>
+                        <td>@Html.Estado(situacion)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

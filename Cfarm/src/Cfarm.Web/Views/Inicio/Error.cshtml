@@ -1,0 +1,10 @@
+@{
+    ViewData["Titulo"] = "Error";
+}
+<div class="tarjeta formulario">
+    <div class="alerta alerta-error" role="alert">
+        @Html.Icono("alert")
+        <span><strong>No fue posible completar la solicitud.</strong> Intente de nuevo. Si el problema continúa, comuníquese con el administrador.</span>
+    </div>
+    <a class="btn btn-secundario" asp-controller="Inicio" asp-action="Index">@Html.Icono("back") Volver al inicio</a>
+</div>
