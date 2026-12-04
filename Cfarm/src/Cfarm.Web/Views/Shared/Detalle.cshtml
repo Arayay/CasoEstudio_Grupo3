@@ -1,0 +1,69 @@
+@model DetalleVM
+@{
+    ViewData["Titulo"] = Model.Titulo;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">@Model.Migas</p>
+        <h1>@Model.Titulo</h1>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-secundario" href="@Model.VolverUrl">@Html.Icono("back") @Model.VolverTexto</a>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <dl class="ficha">
+        @foreach (var c in Model.Campos)
+        {
+            <div>
+                <dt>@c.Key</dt>
+                <dd>@c.Value</dd>
+            </div>
+        }
+    </dl>
+</section>
+
+@if (Model.Columnas is not null)
+{
+    <section class="tarjeta mt">
+        @if (Model.TablaTitulo is not null) { <h2>@Model.TablaTitulo</h2> }
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        @foreach (var col in Model.Columnas)
+                        {
+                            var num = col.StartsWith('#');
+                            <th class="@(num ? "num" : "")">@(num ? col[1..] : col)</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Filas is null || Model.Filas.Count == 0)
+                    {
+                        <tr><td colspan="@Model.Columnas.Length" class="tabla-vacia">Sin registros.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var fila in Model.Filas)
+                        {
+                            <tr>
+                                @for (var i = 0; i < fila.Length; i++)
+                                {
+                                    <td class="@(Model.Columnas[i].StartsWith('#') ? "num" : "")">@fila[i]</td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.Parcial is not null)
+{
+    <partial name="@Model.Parcial" model="Model.ModeloParcial" />
+}

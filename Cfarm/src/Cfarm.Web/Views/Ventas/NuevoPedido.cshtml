@@ -1,0 +1,98 @@
+@model PedidoForm
+@{
+    ViewData["Titulo"] = "Registrar pedido";
+    var clientes = ViewBag.Clientes as List<Cliente> ?? [];
+    var productos = ViewBag.Productos as List<ProductoPosVM> ?? [];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Pedidos">Pedidos</a> / Registrar</p>
+        <h1>Registrar pedido</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="NuevoPedido" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="ClienteId">Cliente <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="ClienteId">
+                    <option value="">Seleccione…</option>
+                    @foreach (var c in clientes)
+                    {
+                        <option value="@c.Id">@c.Nombre@(c.Tipo == "Mayorista" ? $" ({c.ListaPrecios})" : "")</option>
+                    }
+                </select>
+                <span asp-validation-for="ClienteId" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Origen">Origen <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="Origen">
+                    @foreach (var o in Cfarm.Web.Controllers.VentasController.Origenes)
+                    {
+                        <option value="@o">@o</option>
+                    }
+                </select>
+                <span asp-validation-for="Origen" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <span class="etiqueta">Tipo de entrega <span class="obligatorio" aria-hidden="true">*</span></span>
+                <div class="opciones-radio">
+                    <label><input type="radio" asp-for="TipoEntrega" value="Retiro" /> Retiro en tienda</label>
+                    <label><input type="radio" asp-for="TipoEntrega" value="Domicilio" /> Entrega a domicilio</label>
+                </div>
+                <span asp-validation-for="TipoEntrega" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="FechaAcordada">Fecha acordada <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="FechaAcordada" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="FechaAcordada" class="campo-error"></span>
+            </div>
+            <div class="campo completo">
+                <label asp-for="Direccion">Dirección de entrega</label>
+                <input asp-for="Direccion" />
+                <span class="ayuda">Obligatoria para entrega a domicilio.</span>
+                <span asp-validation-for="Direccion" class="campo-error"></span>
+            </div>
+        </div>
+
+        <h2>Productos</h2>
+        <p class="ayuda">Las cantidades se reservan al guardar. El precio aplica la lista del cliente y el impuesto de 13 %.</p>
+        <div class="tabla-contenedor">
+            <table class="tabla tabla-lineas">
+                <thead><tr><th>Producto</th><th class="num">Cantidad</th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Lineas.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <select asp-for="Lineas[i].ProductoId" aria-label="Producto de la línea @(i + 1)">
+                                    <option value="">—</option>
+                                    @foreach (var p in productos)
+                                    {
+                                        <option value="@p.Id">@p.Codigo · @p.Nombre — @Fmt.Crc(p.Precio) (@p.Disponible disp.)</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Lineas[i].ProductoId" class="campo-error"></span>
+                            </td>
+                            <td class="num"><input asp-for="Lineas[i].Cantidad" type="number" min="1" step="1" aria-label="Cantidad de la línea @(i + 1)" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="campo mt">
+            <label asp-for="Observaciones">Observaciones</label>
+            <textarea asp-for="Observaciones" rows="2"></textarea>
+            <span asp-validation-for="Observaciones" class="campo-error"></span>
+        </div>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Pedidos">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Registrar pedido</button>
+        </div>
+    </form>
+</section>

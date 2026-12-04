@@ -1,10 +1,10 @@
-@using System.Security.Claims
 @{
-    var modulos = Modulos.ParaUsuario(User).ToList();
+    var modulos = Modulos.ParaUsuario(Sesion).ToList();
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
     var accion = ViewContext.RouteData.Values["action"]?.ToString();
-    var nombre = User.FindFirst("NombreCompleto")?.Value ?? User.Identity?.Name;
-    var rol = User.FindFirst(ClaimTypes.Role)?.Value;
+    var yo = Sesion.Usuario;
+    var nombre = yo?.NombreCompleto ?? User.Identity?.Name;
+    var rol = Sesion.Rol?.Nombre;
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -33,6 +33,7 @@
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="usuario">
+                    <partial name="_Avatar" model="yo" />
                     <div class="usuario-datos">
                         <span class="usuario-nombre">@nombre</span>
                         <span class="usuario-rol">@rol</span>
@@ -55,7 +56,7 @@
                 </li>
                 @foreach (var m in modulos)
                 {
-                    var opciones = m.OpcionesPara(User).ToList();
+                    var opciones = m.OpcionesPara(Sesion).ToList();
                     var activo = m.Controlador == controlador;
                     <li>
                         <a class="menu-enlace @(activo ? "activo" : "")" asp-controller="@m.Controlador" asp-action="@opciones[0].Accion"

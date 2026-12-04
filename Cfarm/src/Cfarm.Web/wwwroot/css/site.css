@@ -315,6 +315,28 @@ a:hover { color: var(--azul-oscuro); }
     background: var(--verde-claro); color: var(--verde);
 }
 
+/* Reportes */
+.reportes-catalogo {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.reporte-ficha {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 16px 18px; background: var(--blanco);
+    border: 1px solid var(--borde-suave); border-radius: var(--radio); box-shadow: var(--sombra);
+    color: var(--texto); text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease;
+}
+.reporte-ficha:hover { border-color: var(--verde-marca); transform: translateY(-1px); color: var(--texto); }
+.reporte-ficha .reporte-titulo { display: flex; align-items: center; gap: 10px; font-family: var(--fuente-titulos); font-size: 17px; }
+.reporte-ficha .reporte-titulo .icono { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--verde-claro); color: var(--verde); flex: none; }
+.reporte-ficha p { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.reporte-ficha .reporte-pie { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 12px; color: var(--texto-suave); }
+.reporte-ficha .reporte-formatos { font-weight: 600; color: var(--verde-oscuro); letter-spacing: .04em; }
+.exportar { display: flex; align-items: center; gap: 8px; margin: 0; }
+.exportar select { min-height: 44px; min-width: 150px; }
+.tabla tfoot .fila-total td { font-weight: 600; background: var(--verde-claro); border-top: 2px solid var(--verde-marca); }
+
 /* ---------- Alertas ---------- */
 
 .alerta {
@@ -531,6 +553,49 @@ input.input-validation-error, select.input-validation-error, textarea.input-vali
     .carrito { position: static; }
     .rejilla-2 { grid-template-columns: 1fr; }
 }
+
+/* ---------- Usuarios, roles y cuenta ---------- */
+
+.avatar {
+    width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none;
+    border: 2px solid var(--verde-marca); background: var(--blanco);
+}
+.avatar-iniciales {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--fuente-titulos); font-weight: 500; font-size: 14px;
+    color: var(--negro); background: var(--verde-claro);
+}
+.avatar-grande { width: 96px; height: 96px; font-size: 32px; }
+.acciones-fila form { display: contents; }
+.ficha { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 24px; margin: 0; }
+.ficha dt { font-size: 13px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+.ficha dd { margin: 2px 0 0; font-weight: 500; }
+.tabla-lineas input, .tabla-lineas select { min-height: 40px; }
+.mt { margin-top: 20px; }
+.celda-usuario { display: flex; align-items: center; gap: 10px; }
+.celda-usuario small { display: block; color: var(--texto-suave); font-size: 13px; }
+
+.casilla {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+    font-weight: normal;
+}
+.casilla input { width: 20px; height: 20px; accent-color: var(--verde); flex: none; }
+
+.grupo-permisos { border: 1px solid var(--borde-suave); border-radius: var(--radio); padding: 12px 16px; margin: 0 0 12px; }
+.grupo-permisos legend { font-family: var(--fuente-titulos); font-weight: 500; padding: 0 6px; }
+.grupo-permisos .casilla { min-height: 36px; }
+.grupo-permisos code { font-size: 12px; color: var(--texto-suave); }
+.rejilla-permisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 16px; }
+.cabecera-grupo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cabecera-grupo button { font: inherit; font-size: 13px; color: var(--azul); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+.foto-campo { display: flex; align-items: center; gap: 16px; }
+.medidor-clave { font-size: 13px; color: var(--texto-suave); }
+.lista-reglas { margin: 0; padding-left: 18px; font-size: 13px; color: var(--texto-suave); }
+.lista-reglas li.cumple { color: var(--verde-oscuro); }
+.login-caja.ancha { max-width: 640px; }
+.enlace-demo { word-break: break-all; font-size: 14px; }
+.vuelto { font-family: var(--fuente-titulos); font-size: 22px; }
 
 @media (max-width: 900px) {
     .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "barra" "contenido"; }

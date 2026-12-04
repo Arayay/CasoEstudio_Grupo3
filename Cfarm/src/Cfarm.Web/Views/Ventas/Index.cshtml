@@ -1,9 +1,9 @@
-@model List<Venta>
+﻿@model List<Venta>
 @{
     ViewData["Titulo"] = "Ventas";
     var canal = ViewBag.Canal as string;
     var canales = ViewBag.Canales as List<string> ?? [];
-    var esAdmin = User.IsInRole(Roles.Administrador);
+    var puedeAnular = Sesion.Puede(Permisos.VenAnular);
 }
 
 <div class="encabezado-pagina">
@@ -57,15 +57,14 @@
                         <td>@Html.Estado(v.Estado)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @v.Numero">@Html.Icono("eye")</button>
+                                <a class="btn-icono" asp-action="Detalle" asp-route-id="@v.Id" title="Ver detalle" aria-label="Ver detalle de @v.Numero">@Html.Icono("eye")</a>
                                 @if (v.Estado == "Abierta")
                                 {
-                                    <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @v.Numero">@Html.Icono("pencil")</button>
+                                    <a class="btn-icono" asp-action="Detalle" asp-route-id="@v.Id" title="Confirmar venta abierta" aria-label="Confirmar @v.Numero">@Html.Icono("pencil")</a>
                                 }
-                                @if (esAdmin && v.Estado == "Confirmada")
+                                @if (puedeAnular && v.Estado == "Confirmada")
                                 {
-                                    <button type="button" class="btn-icono" title="Anular" aria-label="Anular @v.Numero"
-                                            data-confirmar="¿Anular la venta @(v.Numero) por @(Fmt.Crc(v.Total))? La anulación corrige un error de registro y queda en la bitácora.">@Html.Icono("lock")</button>
+                                    <a class="btn-icono" href="@Url.Action("Detalle", new { id = v.Id })#anular" title="Anular" aria-label="Anular @v.Numero">@Html.Icono("lock")</a>
                                 }
                             </div>
                         </td>

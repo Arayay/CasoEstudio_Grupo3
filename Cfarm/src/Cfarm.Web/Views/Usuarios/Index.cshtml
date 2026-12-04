@@ -1,4 +1,4 @@
-@model List<Usuario>
+@model UsuariosVM
 @{
     ViewData["Titulo"] = "Usuarios";
 }
@@ -9,39 +9,108 @@
         <h1>Usuarios</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar usuario</button>
+        <a class="btn btn-primario" asp-action="Nuevo">@Html.Icono("plus") Registrar usuario</a>
     </div>
 </div>
 
-<section class="tarjeta">
-    <div class="filtros">
-        <div class="campo">
-            <label for="filtro-usuarios">Buscar en la lista</label>
-            <input type="search" id="filtro-usuarios" data-filtro-tabla="tabla-usuarios" placeholder="Nombre, usuario o rol" />
-        </div>
+@if (Model.Pendientes > 0 && Model.Estado != "pendientes")
+{
+    <div class="alerta alerta-aviso" role="status">
+        @Html.Icono("info")
+        <span>Hay @Model.Pendientes @(Model.Pendientes == 1 ? "cuenta nueva" : "cuentas nuevas") esperando aprobación.
+            <a asp-action="Index" asp-route-estado="pendientes">Revisar</a></span>
     </div>
+}
+
+<section class="tarjeta">
+    <form method="get" class="filtros" role="search">
+        <div class="campo" style="min-width:240px">
+            <label for="texto">Buscar</label>
+            <input type="search" id="texto" name="texto" value="@Model.Texto" placeholder="Nombre, usuario o correo" />
+        </div>
+        <div class="campo">
+            <label for="rolId">Rol</label>
+            <select id="rolId" name="rolId">
+                <option value="">Todos</option>
+                @foreach (var r in Model.Roles)
+                {
+                    <option value="@r.Id" selected="@(r.Id == Model.RolId)">@r.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                <option value="activos" selected="@(Model.Estado == "activos")">Activos</option>
+                <option value="inactivos" selected="@(Model.Estado == "inactivos")">Inactivos</option>
+                <option value="pendientes" selected="@(Model.Estado == "pendientes")">Pendientes de aprobación</option>
+                <option value="bloqueados" selected="@(Model.Estado == "bloqueados")">Bloqueados</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+        @if (Model.Texto is not null || Model.RolId is not null || Model.Estado is not null)
+        {
+            <a class="btn btn-secundario" asp-action="Index">Limpiar</a>
+        }
+    </form>
+
     <div class="tabla-contenedor">
         <table class="tabla" id="tabla-usuarios">
             <thead>
-                <tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
+                <tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr>
             </thead>
             <tbody>
-                @foreach (var u in Model)
+                @if (Model.Filas.Count == 0)
                 {
-                    <tr class="@(u.Activo ? "" : "inactivo")">
-                        <td>@u.NombreCompleto</td>
+                    <tr><td colspan="8" class="tabla-vacia">No hay usuarios con esos criterios.</td></tr>
+                }
+                @foreach (var f in Model.Filas)
+                {
+                    var u = f.Usuario;
+                    var estado = u.Pendiente ? "Pendiente de aprobación" : u.Bloqueado ? "Bloqueado" : u.Activo ? "Activo" : "Inactivo";
+                    var soyYo = u.Id == Sesion.Usuario?.Id;
+                    <tr class="@(u.Activo || u.Pendiente ? "" : "inactivo")">
+                        <td>
+                            <div class="celda-usuario">
+                                <partial name="_Avatar" model="u" />
+                                <span>@u.NombreCompleto @if (soyYo) { <small>(usted)</small> }</span>
+                            </div>
+                        </td>
                         <td class="nowrap">@u.NombreUsuario</td>
                         <td>@u.Correo</td>
-                        <td>@u.Rol</td>
+                        <td class="nowrap">@u.Telefono</td>
+                        <td>@f.Rol</td>
                         <td class="nowrap">@(u.UltimoAcceso is DateTime d ? Fmt.FechaHora(d) : "—")</td>
-                        <td>@Html.Estado(u.Activo ? "Activo" : "Inactivo")</td>
+                        <td>@Html.Estado(estado)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @u.NombreCompleto">@Html.Icono("pencil")</button>
-                                @if (u.Activo && u.NombreUsuario != User.Identity?.Name)
+                                @if (u.Pendiente)
                                 {
-                                    <button type="button" class="btn-icono" title="Desactivar" aria-label="Desactivar @u.NombreCompleto"
-                                            data-confirmar="¿Desactivar la cuenta de @(u.NombreCompleto)? No podrá iniciar sesión; su historial se conserva.">@Html.Icono("lock")</button>
+                                    <a class="btn btn-primario btn-sm" asp-action="Editar" asp-route-id="@u.Id">Revisar y aprobar</a>
+                                }
+                                else
+                                {
+                                    <a class="btn-icono" asp-action="Editar" asp-route-id="@u.Id" title="Modificar" aria-label="Modificar @u.NombreCompleto">@Html.Icono("pencil")</a>
+                                    @if (u.Bloqueado)
+                                    {
+                                        <form asp-action="Desbloquear" asp-route-id="@u.Id" method="post">
+                                            <button type="submit" class="btn-icono" title="Levantar bloqueo" aria-label="Levantar el bloqueo de @u.NombreCompleto">@Html.Icono("unlock")</button>
+                                        </form>
+                                    }
+                                    @if (u.Activo && !soyYo)
+                                    {
+                                        <form asp-action="CambiarEstado" asp-route-id="@u.Id" asp-route-activo="false" method="post">
+                                            <button type="submit" class="btn-icono" title="Desactivar" aria-label="Desactivar @u.NombreCompleto"
+                                                    data-confirmar="¿Desactivar la cuenta de @(u.NombreCompleto)? No podrá iniciar sesión; su historial se conserva.">@Html.Icono("lock")</button>
+                                        </form>
+                                    }
+                                    else if (!u.Activo)
+                                    {
+                                        <form asp-action="CambiarEstado" asp-route-id="@u.Id" asp-route-activo="true" method="post">
+                                            <button type="submit" class="btn-icono" title="Activar" aria-label="Activar @u.NombreCompleto">@Html.Icono("check")</button>
+                                        </form>
+                                    }
                                 }
                             </div>
                         </td>
@@ -50,4 +119,5 @@
             </tbody>
         </table>
     </div>
+    <p class="paginacion"><span>@Model.Filas.Count usuarios</span></p>
 </section>

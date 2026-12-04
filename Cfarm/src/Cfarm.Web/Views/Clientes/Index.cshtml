@@ -3,7 +3,7 @@
     ViewData["Titulo"] = "Clientes";
     var tipo = ViewBag.Tipo as string;
     var buscar = ViewBag.Buscar as string;
-    var esAdmin = User.IsInRole(Roles.Administrador);
+    var puedeDesactivar = Sesion.Puede(Permisos.CliDesactivar);
 }
 
 <div class="encabezado-pagina">
@@ -12,7 +12,7 @@
         <h1>Clientes</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar cliente</button>
+        <a class="btn btn-primario" asp-action="Nuevo">@Html.Icono("plus") Registrar cliente</a>
     </div>
 </div>
 
@@ -59,10 +59,21 @@
                         <td>@Html.Estado(c.Activo ? "Activo" : "Inactivo")</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Historial de compras" aria-label="Historial de compras de @c.Nombre">@Html.Icono("eye")</button>
-                                @if (esAdmin)
+                                <a class="btn-icono" asp-action="Historial" asp-route-id="@c.Id" title="Historial de compras" aria-label="Historial de compras de @c.Nombre">@Html.Icono("eye")</a>
+                                <a class="btn-icono" asp-action="Editar" asp-route-id="@c.Id" title="Modificar" aria-label="Modificar @c.Nombre">@Html.Icono("pencil")</a>
+                                @if (puedeDesactivar)
                                 {
-                                    <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @c.Nombre">@Html.Icono("pencil")</button>
+                                    <form asp-action="CambiarEstado" asp-route-id="@c.Id" asp-route-activo="@(!c.Activo)" method="post">
+                                        @if (c.Activo)
+                                        {
+                                            <button type="submit" class="btn-icono" title="Desactivar" aria-label="Desactivar @c.Nombre"
+                                                    data-confirmar="¿Desactivar al cliente @(c.Nombre)? No podrá usarse en ventas nuevas; su historial se conserva.">@Html.Icono("lock")</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn-icono" title="Activar" aria-label="Activar @c.Nombre">@Html.Icono("check")</button>
+                                        }
+                                    </form>
                                 }
                             </div>
                         </td>

@@ -1,0 +1,14 @@
+@{
+    Layout = "_LayoutCuenta";
+    ViewData["Titulo"] = "Enlace no válido";
+}
+
+<div class="tarjeta">
+    <h2>Enlace no válido</h2>
+    <div class="alerta alerta-error" role="alert">
+        @Html.Icono("alert")
+        <span>El enlace ya se usó, venció o no es correcto. Solicite uno nuevo.</span>
+    </div>
+    <a class="btn btn-primario btn-bloque" asp-action="RecuperarClave">Solicitar un nuevo enlace</a>
+    <a class="enlace-secundario" asp-action="Login">@Html.Icono("back", 16) Volver a iniciar sesión</a>
+</div>

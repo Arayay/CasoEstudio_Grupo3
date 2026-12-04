@@ -1,0 +1,24 @@
+@model ProgramarEntregaForm
+@{
+    var repartidores = ViewBag.Repartidores as IReadOnlyList<(Usuario Usuario, int Carga)> ?? [];
+    var fecha = (DateOnly)ViewBag.FechaCarga;
+}
+<div class="campo completo">
+    <span class="etiqueta">Responsable <span class="obligatorio" aria-hidden="true">*</span></span>
+    <span class="ayuda">Repartidores activos y sus entregas programadas o en ruta el @Fmt.Fecha(fecha). Se sugiere el de menor carga.</span>
+    @if (repartidores.Count == 0)
+    {
+        <div class="alerta alerta-aviso">@Html.Icono("alert") <span>No hay repartidores activos. Active un usuario con el rol Repartidor.</span></div>
+    }
+    <div class="opciones-radio">
+        @for (var i = 0; i < repartidores.Count; i++)
+        {
+            var (u, carga) = repartidores[i];
+            <label>
+                <input type="radio" name="ResponsableId" value="@u.Id" checked="@(Model.ResponsableId == u.Id)" />
+                @u.NombreCompleto · @carga @(carga == 1 ? "entrega" : "entregas")@(i == 0 ? " (sugerido)" : "")
+            </label>
+        }
+    </div>
+    <span asp-validation-for="ResponsableId" class="campo-error"></span>
+</div>

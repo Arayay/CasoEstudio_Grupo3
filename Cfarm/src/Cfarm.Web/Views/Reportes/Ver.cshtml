@@ -1,0 +1,166 @@
+@model ReporteVM
+@{
+    var def = Model.Definicion;
+    ViewData["Titulo"] = def.Titulo;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">
+            @if (Sesion.PuedeAlguno(Permisos.RepConsultas, Permisos.RepIndicadores, Permisos.RepMovimientos, Permisos.RepSeguimiento))
+            {
+                <a asp-action="Catalogo">Reportes</a>
+            }
+            else
+            {
+                <span>Reportes</span>
+            }
+            / @def.Historia
+        </p>
+        <h1>@def.Titulo</h1>
+        <p class="texto-suave" style="margin:4px 0 0">@def.Descripcion</p>
+    </div>
+    @if (Model.PuedeExportar)
+    {
+        <form asp-action="Exportar" asp-route-id="@def.Clave" method="get" class="exportar" aria-label="Exportar reporte">
+            @foreach (var f in Model.Filtros)
+            {
+                <input type="hidden" name="@f.Nombre" value="@f.Valor" />
+            }
+            <label for="formato" class="sr-only">Formato de exportación</label>
+            <select id="formato" name="formato" required>
+                <option value="">Formato…</option>
+                <option value="pdf">PDF</option>
+                <option value="xlsx">Excel (XLSX)</option>
+                <option value="csv">CSV</option>
+            </select>
+            <button type="submit" class="btn btn-primario">@Html.Icono("download") Exportar</button>
+        </form>
+    }
+</div>
+
+@if (Model.Filtros.Count > 0)
+{
+    <section class="tarjeta" style="margin-bottom:20px">
+        <form method="get" class="filtros" role="search" style="margin:0" novalidate>
+            @foreach (var f in Model.Filtros)
+            {
+                <div class="campo">
+                    <label for="f-@f.Nombre">@f.Etiqueta @if (f.Obligatorio) {<span class="obligatorio" aria-hidden="true">*</span>}</label>
+                    @if (f.Tipo == "select")
+                    {
+                        <select id="f-@f.Nombre" name="@f.Nombre">
+                            @if (!f.Obligatorio)
+                            {
+                                <option value="">@f.TextoTodos</option>
+                            }
+                            @foreach (var o in f.Opciones ?? [])
+                            {
+                                <option value="@o.Valor" selected="@(o.Valor == f.Valor)">@o.Texto</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input type="@f.Tipo" id="f-@f.Nombre" name="@f.Nombre" value="@f.Valor" />
+                    }
+                </div>
+            }
+            <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+        </form>
+    </section>
+}
+
+@if (!Model.Valido)
+{
+    <div class="alerta alerta-error" role="alert">
+        @Html.Icono("alert")
+        <ul>@foreach (var e in Model.Errores) { <li>@e</li> }</ul>
+    </div>
+}
+else
+{
+    @if (Model.Filas.Count > 0)
+    {
+        <div class="alerta alerta-ok" role="status">@Html.Icono("check") <span>@Model.MensajeExito</span></div>
+    }
+
+    @if (Model.Resumen.Count > 0)
+    {
+        <section class="kpis" aria-label="Resumen">
+            @foreach (var (etiqueta, valor) in Model.Resumen.Take(4))
+            {
+                <div class="tarjeta kpi">
+                    <p class="kpi-etiqueta">@etiqueta</p>
+                    <p class="kpi-valor" style="font-size:@(valor.Length > 14 ? "20px" : "28px")">@valor</p>
+                </div>
+            }
+        </section>
+        @if (Model.Resumen.Count > 4)
+        {
+            <p class="texto-suave" style="margin:-8px 0 16px">
+                @string.Join(" · ", Model.Resumen.Skip(4).Select(r => $"{r.Etiqueta}: {r.Valor}"))
+            </p>
+        }
+    }
+
+    <section class="tarjeta">
+        <div class="tarjeta-encabezado">
+            <div>
+                <h2 style="margin:0">@(Model.Subtitulo ?? "Resultados")</h2>
+                <p class="texto-suave" style="margin:4px 0 0;font-size:13px">@string.Join(" · ", Model.FiltrosAplicados)</p>
+            </div>
+            <span class="texto-suave nowrap">@Model.Filas.Count @(Model.Filas.Count == 1 ? "registro" : "registros")</span>
+        </div>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        @foreach (var c in Model.Columnas)
+                        {
+                            <th class="@(c.Numerica ? "num" : "")">@c.Titulo</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Filas.Count == 0)
+                    {
+                        <tr><td colspan="@Model.Columnas.Count" class="tabla-vacia">@Model.MensajeVacio</td></tr>
+                    }
+                    @foreach (var fila in Model.Filas)
+                    {
+                        <tr>
+                            @for (var i = 0; i < Model.Columnas.Count; i++)
+                            {
+                                var c = Model.Columnas[i];
+                                var texto = ReporteVM.Formatear(fila[i], c.Tipo);
+                                if (c.Titulo.StartsWith("Estado"))
+                                {
+                                    <td>@Html.Estado(texto)</td>
+                                }
+                                else
+                                {
+                                    <td class="@(c.Numerica ? "num" : "") @(c.Tipo is TipoColumna.Fecha or TipoColumna.FechaHora ? "nowrap" : "")">@texto</td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+                @if (Model.Totales is not null && Model.Filas.Count > 0)
+                {
+                    <tfoot>
+                        <tr class="fila-total">
+                            @for (var i = 0; i < Model.Columnas.Count; i++)
+                            {
+                                <td class="@(Model.Columnas[i].Numerica ? "num" : "")">@ReporteVM.Formatear(Model.Totales[i], Model.Columnas[i].Tipo)</td>
+                            }
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+        <p class="texto-suave" style="font-size:13px;margin:12px 0 0">
+            Generado el @Fmt.FechaHora(Model.Generado) por @Model.GeneradoPor. Esta consulta no modifica los registros.
+        </p>
+    </section>
+}

@@ -24,11 +24,14 @@ public static class HtmlExtensions
         "Pendiente" or "Procesando" or "Parcial" or "En proceso" or "Preparación" or "En ruta"
             or "Programada" or "Listo para retiro" or "Con advertencias" or "Abierta" or "Enviada"
             or "Por liquidar" or "Crecimiento" or "Enraizamiento" or "Plantado" or "Reprogramada"
-            or "Por vencer" => "aviso",
+            or "Por vencer" or "Pendiente de aprobación" or "Sin responsable" or "Listo para despacho" or "Responsable asignado" or "Vence hoy" => "aviso",
 
         "Rechazada" or "Cancelado" or "Cancelada" or "Inactivo" or "Inactiva" or "Fallida"
             or "No validada" or "Desconectado" or "Anulada" or "No entregada" or "Sin resolver"
-            or "Fuera de rango" or "Vencida" => "error",
+            or "Fuera de rango" or "Vencida" or "Bloqueado" or "Atrasado" or "DELETE" or "BLOQUEO" => "error",
+
+        "INSERT" => "ok",
+        "UPDATE" => "aviso",
 
         _ => "neutro"
     };

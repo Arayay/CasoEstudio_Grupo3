@@ -1,0 +1,67 @@
+@model CuentaNuevaForm
+@{
+    Layout = "_LayoutCuenta";
+    ViewData["Titulo"] = "Crear cuenta";
+    ViewData["Ancho"] = "ancha";
+}
+
+<div class="tarjeta">
+    <h2>Crear cuenta</h2>
+    <p class="texto-suave">Complete sus datos. La cuenta queda pendiente hasta que el administrador le asigne un rol.</p>
+
+    <form asp-action="Registrar" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Nombre" autocomplete="given-name" autofocus />
+                <span asp-validation-for="Nombre" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Apellido">Apellido <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Apellido" autocomplete="family-name" />
+                <span asp-validation-for="Apellido" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Correo">Correo <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Correo" type="email" autocomplete="email" />
+                <span asp-validation-for="Correo" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Telefono">Teléfono <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Telefono" type="text" inputmode="tel" autocomplete="tel" placeholder="8888-8888" />
+                <span asp-validation-for="Telefono" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="NombreUsuario">Nombre de usuario <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="NombreUsuario" autocomplete="username" />
+                <span class="ayuda">4 a 30 caracteres: letras, números, punto o guion bajo.</span>
+                <span asp-validation-for="NombreUsuario" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="FechaNacimiento">Fecha de nacimiento <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="FechaNacimiento" type="date" autocomplete="bday" />
+                <span asp-validation-for="FechaNacimiento" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Clave">Contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Clave" autocomplete="new-password" />
+                <partial name="_ReglasClave" model="@("Clave")" />
+                <span asp-validation-for="Clave" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="ConfirmarClave">Confirmar contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="ConfirmarClave" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarClave" class="campo-error"></span>
+            </div>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Login">@Html.Icono("back") Volver</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Crear cuenta</button>
+        </div>
+    </form>
+</div>

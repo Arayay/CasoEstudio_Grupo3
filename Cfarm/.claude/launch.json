@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cfarm-web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/Cfarm.Web/Cfarm.Web.csproj", "--launch-profile", "http"],
+      "port": 5180
+    }
+  ]
+}

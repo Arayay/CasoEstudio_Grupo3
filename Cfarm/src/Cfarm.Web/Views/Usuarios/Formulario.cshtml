@@ -1,0 +1,121 @@
+@model UsuarioForm
+@{
+    var nuevo = Model.Id is null;
+    var roles = ViewBag.Roles as List<Rol> ?? [];
+    ViewData["Titulo"] = nuevo ? "Registrar usuario" : "Modificar usuario";
+    var pendiente = !nuevo && Model.RolId is null;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Usuarios</a> / @(nuevo ? "Registrar" : Model.NombreUsuario)</p>
+        <h1>@ViewData["Titulo"]</h1>
+    </div>
+</div>
+
+@if (pendiente)
+{
+    <div class="alerta alerta-aviso" role="status">
+        @Html.Icono("info")
+        <span>Esta cuenta se creó desde la pantalla de inicio de sesión. Revise los datos, asígnele un rol y guárdela activa para aprobarla.</span>
+    </div>
+}
+
+<section class="tarjeta formulario">
+    <form asp-action="@(nuevo ? "Nuevo" : "Editar")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <h2>Datos personales</h2>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Nombre" autocomplete="off" />
+                <span asp-validation-for="Nombre" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Apellido">Apellido <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Apellido" autocomplete="off" />
+                <span asp-validation-for="Apellido" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Correo">Correo <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Correo" type="email" autocomplete="off" />
+                <span asp-validation-for="Correo" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Telefono">Teléfono <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Telefono" type="text" inputmode="tel" placeholder="8888-8888" />
+                <span asp-validation-for="Telefono" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="FechaNacimiento">Fecha de nacimiento <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="FechaNacimiento" type="date" />
+                <span asp-validation-for="FechaNacimiento" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Foto">Fotografía</label>
+                <div class="foto-campo">
+                    @if (!string.IsNullOrEmpty(Model.FotoActual))
+                    {
+                        <img id="vista-foto" class="avatar avatar-grande" src="@Model.FotoActual" alt="Fotografía actual" />
+                    }
+                    else
+                    {
+                        <img id="vista-foto" class="avatar avatar-grande" alt="Vista previa de la fotografía" hidden />
+                    }
+                    <input asp-for="Foto" type="file" accept="image/jpeg,image/png" data-vista-previa="vista-foto" />
+                </div>
+                <span class="ayuda">JPG o PNG, máximo 2 MB, entre 100×100 y 4000×4000 píxeles.</span>
+                @if (!string.IsNullOrEmpty(Model.FotoActual))
+                {
+                    <label class="casilla"><input asp-for="QuitarFoto" /> Quitar la fotografía actual</label>
+                }
+                <span asp-validation-for="Foto" class="campo-error"></span>
+            </div>
+        </div>
+
+        <h2>Acceso</h2>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="NombreUsuario">Nombre de usuario <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="NombreUsuario" autocomplete="off" />
+                <span class="ayuda">4 a 30 caracteres: letras, números, punto o guion bajo.</span>
+                <span asp-validation-for="NombreUsuario" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="RolId">Rol <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="RolId">
+                    <option value="">Seleccione…</option>
+                    @foreach (var r in roles)
+                    {
+                        <option value="@r.Id">@r.Nombre@(r.Activo ? "" : " (inactivo)")</option>
+                    }
+                </select>
+                <span class="ayuda">Los permisos del usuario son los del rol. <a asp-action="Roles">Ver roles</a></span>
+                <span asp-validation-for="RolId" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Clave">@(nuevo ? "Contraseña" : "Nueva contraseña") @if (nuevo) { <span class="obligatorio" aria-hidden="true">*</span> }</label>
+                <input asp-for="Clave" autocomplete="new-password" />
+                @if (!nuevo) { <span class="ayuda">Déjela en blanco para conservar la actual.</span> }
+                <partial name="_ReglasClave" model="@("Clave")" />
+                <span asp-validation-for="Clave" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="ConfirmarClave">Confirmar contraseña @if (nuevo) { <span class="obligatorio" aria-hidden="true">*</span> }</label>
+                <input asp-for="ConfirmarClave" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarClave" class="campo-error"></span>
+            </div>
+            <div class="campo completo">
+                <label class="casilla"><input asp-for="Activo" /> Cuenta activa (puede iniciar sesión)</label>
+            </div>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") @(pendiente ? "Aprobar y guardar" : "Guardar")</button>
+        </div>
+    </form>
+</section>

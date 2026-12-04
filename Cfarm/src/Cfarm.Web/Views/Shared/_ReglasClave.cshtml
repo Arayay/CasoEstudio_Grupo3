@@ -1,0 +1,9 @@
+@model string
+@* Lista de reglas de la contraseña; site.js marca cada una al escribir (el servidor vuelve a validar). *@
+<ul class="lista-reglas" data-reglas-clave="@Model" aria-live="polite">
+    <li data-regla="largo">Entre 8 y 64 caracteres</li>
+    <li data-regla="mayuscula">Una letra mayúscula</li>
+    <li data-regla="minuscula">Una letra minúscula</li>
+    <li data-regla="numero">Un número</li>
+    <li data-regla="simbolo">Un símbolo (por ejemplo ! # $ %)</li>
+</ul>

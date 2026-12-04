@@ -1,8 +1,8 @@
-@model List<Pedido>
+﻿@model List<Pedido>
 @{
     ViewData["Titulo"] = "Pedidos";
     var estado = ViewBag.Estado as string;
-    string[] estados = ["Pendiente", "Preparación", "Listo para retiro", "En ruta", "Completado", "Cancelado"];
+    string[] estados = ["Pendiente", "Preparación", "Listo para retiro", "Listo para despacho", "En ruta", "Completado", "Cancelado"];
 }
 
 <div class="encabezado-pagina">
@@ -11,7 +11,7 @@
         <h1>Pedidos</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar pedido</button>
+        <a class="btn btn-primario" asp-action="NuevoPedido">@Html.Icono("plus") Registrar pedido</a>
     </div>
 </div>
 
@@ -56,10 +56,13 @@
                         <td>@Html.Estado(p.Estado)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @p.Numero">@Html.Icono("eye")</button>
+                                <a class="btn-icono" asp-action="DetallePedido" asp-route-id="@p.Id" title="Ver detalle y acciones" aria-label="Ver detalle de @p.Numero">@Html.Icono("eye")</a>
                                 @if (p.Estado == "Listo para retiro")
                                 {
-                                    <button type="button" class="btn-icono" title="Registrar retiro" aria-label="Registrar retiro de @p.Numero">@Html.Icono("check")</button>
+                                    <form asp-action="RegistrarRetiro" asp-route-id="@p.Id" method="post">
+                                        <button type="submit" class="btn-icono" title="Registrar retiro" aria-label="Registrar retiro de @p.Numero"
+                                                data-confirmar="¿Registrar que el cliente retiró el pedido @(p.Numero)?">@Html.Icono("check")</button>
+                                    </form>
                                 }
                             </div>
                         </td>

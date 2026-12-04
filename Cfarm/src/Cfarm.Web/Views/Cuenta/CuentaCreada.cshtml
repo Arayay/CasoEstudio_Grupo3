@@ -1,0 +1,13 @@
+@{
+    Layout = "_LayoutCuenta";
+    ViewData["Titulo"] = "Cuenta creada";
+}
+
+<div class="tarjeta">
+    <h2>Cuenta creada</h2>
+    <div class="alerta alerta-ok" role="status">
+        @Html.Icono("check")
+        <span>Registramos la cuenta <strong>@ViewBag.Usuario</strong>. Podrá iniciar sesión cuando el administrador la apruebe y le asigne un rol.</span>
+    </div>
+    <a class="btn btn-primario btn-bloque" asp-action="Login">Ir a iniciar sesión</a>
+</div>

@@ -1,4 +1,4 @@
-using Cfarm.Web.Infrastructure;
+﻿using Cfarm.Web.Infrastructure;
 using Cfarm.Web.Models;
 
 namespace Cfarm.Web.Services;
@@ -9,15 +9,10 @@ namespace Cfarm.Web.Services;
 /// a servicios que aplican las reglas del negocio y usan Entity Framework Core 10 sobre SQL Server.
 /// Los cambios (productos o cultivos nuevos) se pierden al reiniciar la aplicación.
 /// </summary>
-public class DatosDemo
+public partial class DatosDemo
 {
-    /// <summary>Contraseña común de los usuarios de demostración (ver README). Solo para el prototipo.</summary>
-    private const string ClaveDemo = "Cfarm2026!";
-
     private readonly object _bloqueo = new();
 
-    public List<Usuario> Usuarios { get; }
-    public List<Rol> RolesSistema { get; }
     public List<Producto> Productos { get; }
     public List<Existencia> Existencias { get; }
     public List<MovimientoInventario> Movimientos { get; }
@@ -44,28 +39,7 @@ public class DatosDemo
         var ahora = DateTime.Now;
         var hoyD = DateOnly.FromDateTime(hoy);
 
-        Usuarios =
-        [
-            new(1, "admin", "Ana Rodríguez", "admin@cfarm.demo", Roles.Administrador, true, ahora.AddMinutes(-20)),
-            new(2, "colaborador", "Carlos Jiménez", "colaborador@cfarm.demo", Roles.Colaborador, true, ahora.AddHours(-3)),
-            new(3, "vendedor", "Valeria Solís", "vendedor@cfarm.demo", Roles.Vendedor, true, ahora.AddHours(-1)),
-            new(4, "repartidor", "Diego Mora", "repartidor@cfarm.demo", Roles.Repartidor, true, ahora.AddDays(-1)),
-            new(5, "inventario", "Irene Castro", "inventario@cfarm.demo", Roles.EncargadoInventario, true, ahora.AddDays(-2)),
-            new(6, "facturacion", "Fernando Vargas", "facturacion@cfarm.demo", Roles.Facturacion, true, ahora.AddHours(-5)),
-            new(7, "financiero", "Laura Quesada", "financiero@cfarm.demo", Roles.Financiero, true, ahora.AddDays(-3)),
-            new(8, "vendedor2", "Mario Brenes", "vendedor2@cfarm.demo", Roles.Vendedor, false, ahora.AddDays(-40))
-        ];
-
-        RolesSistema =
-        [
-            new(Roles.Administrador, "Gestiona catálogos, usuarios, roles y permisos, el agente de IA, las integraciones y los reportes. Único que anula ventas, programa entregas y configura comisiones."),
-            new(Roles.Colaborador, "Registra producción, inventario, ventas, pedidos y clientes, y consulta entregas. No ve costos ni hace ajustes por conteo."),
-            new(Roles.Vendedor, "Registra ventas, pedidos y reservas, atiende clientes y mayoristas, consulta existencias y listas de precios."),
-            new(Roles.Repartidor, "Consulta las entregas que tiene asignadas y actualiza su estado."),
-            new(Roles.EncargadoInventario, "Consulta los movimientos de un producto para rastrear entradas y salidas."),
-            new(Roles.Facturacion, "Genera y consulta facturas electrónicas y registra los pagos recibidos."),
-            new(Roles.Financiero, "Consulta cuentas por cobrar, gestiona ventas a crédito y liquida comisiones.")
-        ];
+        SembrarSeguridad(ahora);
 
         Productos =
         [
@@ -265,6 +239,8 @@ public class DatosDemo
             new(40, "Odoo", ahora.AddHours(-6), "Existencias", "-", "Tiempo de espera agotado al conectar con el servicio externo", "Sin resolver"),
             new(39, "Mi Pyme Store", ahora.AddDays(-2), "Producto", "SKU PLA-099", "Producto sin equivalente en el catálogo del BackOffice", "Resuelto")
         ];
+
+        SembrarOperaciones(ahora);
     }
 
     private void GenerarLecturas(DateTime ahora)
@@ -292,14 +268,6 @@ public class DatosDemo
     }
 
     // ---------- Consultas que usan los controladores ----------
-
-    public Usuario? Autenticar(string nombreUsuario, string clave)
-    {
-        // Prototipo: en el sistema real la contraseña se guarda con hash y se registran los intentos fallidos.
-        var usuario = Usuarios.FirstOrDefault(u =>
-            string.Equals(u.NombreUsuario, nombreUsuario.Trim(), StringComparison.OrdinalIgnoreCase));
-        return usuario is { Activo: true } && clave == ClaveDemo ? usuario : null;
-    }
 
     public IReadOnlyList<ExistenciaVM> ConsultarExistencias() =>
         Existencias

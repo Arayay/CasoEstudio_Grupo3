@@ -1,18 +1,20 @@
-@model ProductoForm
+﻿@model ProductoForm
 @{
-    ViewData["Titulo"] = "Registrar producto";
+    var nuevo = Model.Id is null;
+    ViewData["Titulo"] = nuevo ? "Registrar producto" : "Modificar producto";
     var categorias = ViewBag.Categorias as string[] ?? [];
 }
 
 <div class="encabezado-pagina">
     <div>
-        <p class="migas"><a asp-action="Productos">Productos</a> / Registrar</p>
-        <h1>Registrar producto</h1>
+        <p class="migas"><a asp-action="Productos">Productos</a> / @(nuevo ? "Registrar" : Model.Codigo)</p>
+        <h1>@ViewData["Titulo"]</h1>
     </div>
 </div>
 
 <section class="tarjeta formulario">
     <form asp-action="NuevoProducto" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
         <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
 
         <div class="form-grid">

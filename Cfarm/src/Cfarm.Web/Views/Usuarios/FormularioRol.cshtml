@@ -1,0 +1,74 @@
+@model RolForm
+@{
+    var nuevo = Model.Id is null;
+    ViewData["Titulo"] = nuevo ? "Crear rol" : "Modificar rol";
+    var esAdmin = Model.EsSistema && Model.Nombre == Roles.Administrador;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Roles">Roles y permisos</a> / @(nuevo ? "Crear" : Model.Nombre)</p>
+        <h1>@ViewData["Titulo"]</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="@(nuevo ? "NuevoRol" : "EditarRol")" asp-route-id="@Model.Id" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Nombre">Nombre del rol <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Nombre" autocomplete="off" readonly="@esAdmin" />
+                <span asp-validation-for="Nombre" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <span class="etiqueta">Estado</span>
+                @if (esAdmin)
+                {
+                    <input type="hidden" asp-for="Activo" value="true" />
+                    <span class="ayuda">El rol Administrador siempre está activo.</span>
+                }
+                else
+                {
+                    <label class="casilla"><input asp-for="Activo" /> Rol activo (se puede asignar a usuarios)</label>
+                }
+            </div>
+            <div class="campo completo">
+                <label asp-for="Descripcion">Descripción <span class="obligatorio" aria-hidden="true">*</span></label>
+                <textarea asp-for="Descripcion" rows="3"></textarea>
+                <span asp-validation-for="Descripcion" class="campo-error"></span>
+            </div>
+        </div>
+
+        <h2>Permisos <span class="obligatorio" aria-hidden="true">*</span></h2>
+        <span asp-validation-for="Permisos" class="campo-error"></span>
+        <div class="rejilla-permisos">
+            @foreach (var g in Permisos.PorModulo())
+            {
+                <fieldset class="grupo-permisos">
+                    <legend>@g.Key</legend>
+                    <div class="cabecera-grupo">
+                        <span class="ayuda">@g.Count() permisos</span>
+                        <button type="button" data-marcar-grupo>Marcar o desmarcar todos</button>
+                    </div>
+                    @foreach (var p in g)
+                    {
+                        var esencial = esAdmin && Permisos.Esenciales.Contains(p.Codigo);
+                        <label class="casilla">
+                            <input type="checkbox" name="Permisos" value="@p.Codigo" checked="@Model.Permisos.Contains(p.Codigo)" />
+                            <span>@p.Nombre <code>@p.Codigo</code>@if (esencial) { <small class="texto-suave"> · obligatorio</small> }</span>
+                        </label>
+                    }
+                </fieldset>
+            }
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Roles">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

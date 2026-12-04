@@ -1,0 +1,60 @@
+@model OrdenCompraForm
+@{
+    ViewData["Titulo"] = "Registrar orden de compra";
+    var productos = ViewBag.Productos as List<Producto> ?? [];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="OrdenesCompra">Órdenes de compra</a> / Registrar</p>
+        <h1>Registrar orden de compra</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="NuevaOrden" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="campo">
+            <label asp-for="Proveedor">Proveedor <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input asp-for="Proveedor" list="proveedores" autocomplete="off" />
+            <datalist id="proveedores">
+                <option value="Acuarios del Pacífico S.A."></option>
+                <option value="Importadora AquaTrop"></option>
+                <option value="Distribuidora Peces CR"></option>
+            </datalist>
+            <span asp-validation-for="Proveedor" class="campo-error"></span>
+        </div>
+
+        <h2>Líneas</h2>
+        <p class="ayuda">Complete al menos una línea. Las filas vacías se ignoran.</p>
+        <div class="tabla-contenedor">
+            <table class="tabla tabla-lineas">
+                <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Costo unitario (₡)</th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Lineas.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <select asp-for="Lineas[i].ProductoId" aria-label="Producto de la línea @(i + 1)">
+                                    <option value="">—</option>
+                                    @foreach (var p in productos)
+                                    {
+                                        <option value="@p.Id">@p.Codigo · @p.Nombre</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Lineas[i].ProductoId" class="campo-error"></span>
+                            </td>
+                            <td class="num"><input asp-for="Lineas[i].Cantidad" type="number" min="1" step="1" aria-label="Cantidad de la línea @(i + 1)" /></td>
+                            <td class="num"><input asp-for="Lineas[i].Precio" type="number" min="0.01" step="0.01" aria-label="Costo de la línea @(i + 1)" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="OrdenesCompra">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Registrar y enviar</button>
+        </div>
+    </form>
+</section>

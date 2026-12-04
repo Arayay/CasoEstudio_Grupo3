@@ -1,4 +1,4 @@
-@model List<OrdenCompra>
+﻿@model List<OrdenCompra>
 @{
     ViewData["Titulo"] = "Órdenes de compra";
 }
@@ -9,7 +9,7 @@
         <h1>Órdenes de compra</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("cart") Registrar orden</button>
+        <a class="btn btn-primario" asp-action="NuevaOrden">@Html.Icono("cart") Registrar orden</a>
     </div>
 </div>
 
@@ -31,10 +31,20 @@
                         <td>@Html.Estado(o.Estado)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @o.Numero">@Html.Icono("eye")</button>
+                                <a class="btn-icono" asp-action="DetalleOrden" asp-route-id="@o.Id" title="Ver detalle" aria-label="Ver detalle de @o.Numero">@Html.Icono("eye")</a>
                                 @if (o.Estado is "Enviada" or "Parcial")
                                 {
-                                    <button type="button" class="btn-icono" title="Registrar recepción" aria-label="Registrar recepción de @o.Numero">@Html.Icono("box")</button>
+                                    <form asp-action="RecibirOrden" asp-route-id="@o.Id" method="post">
+                                        <button type="submit" class="btn-icono" title="Registrar recepción" aria-label="Registrar recepción de @o.Numero"
+                                                data-confirmar="¿Registrar la recepción total de @(o.Numero)? Las cantidades ingresan a Bodega.">@Html.Icono("box")</button>
+                                    </form>
+                                }
+                                @if (o.Estado == "Enviada")
+                                {
+                                    <form asp-action="CancelarOrden" asp-route-id="@o.Id" method="post">
+                                        <button type="submit" class="btn-icono" title="Cancelar orden" aria-label="Cancelar @o.Numero"
+                                                data-confirmar="¿Cancelar la orden @(o.Numero) a @(o.Proveedor)?">@Html.Icono("x")</button>
+                                    </form>
                                 }
                             </div>
                         </td>

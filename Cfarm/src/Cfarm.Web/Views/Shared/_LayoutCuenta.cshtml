@@ -1,0 +1,26 @@
+@* Pantallas sin sesión: iniciar sesión, crear cuenta y recuperar contraseña. *@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Titulo"] · Cfarm</title>
+    <partial name="_Fuentes" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="pagina-login">
+    <partial name="_Iconos" />
+    <main class="login-caja @ViewData["Ancho"]">
+        <div class="login-marca">
+            <partial name="_Logo" model="@("grande")" />
+            <h1>Sistema Integral de Gestión</h1>
+        </div>
+        @if (TempData["Exito"] is string exito)
+        {
+            <div class="alerta alerta-ok" role="status">@Html.Icono("check") <span>@exito</span></div>
+        }
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

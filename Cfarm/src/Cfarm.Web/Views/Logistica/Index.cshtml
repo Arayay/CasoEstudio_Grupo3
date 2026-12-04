@@ -1,7 +1,8 @@
-@model List<Entrega>
+﻿@model List<Entrega>
 @{
     ViewData["Titulo"] = "Entregas";
-    var esAdmin = User.IsInRole(Roles.Administrador);
+    var puedeProgramar = Sesion.Puede(Permisos.LogProgramar);
+    var porDespachar = ViewBag.PorDespachar as IReadOnlyList<Pedido> ?? [];
 }
 
 <div class="encabezado-pagina">
@@ -9,13 +10,22 @@
         <p class="migas">Entregas</p>
         <h1>Entregas a domicilio</h1>
     </div>
-    @if (esAdmin)
+    @if (puedeProgramar)
     {
         <div class="acciones">
-            <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("truck") Programar entrega</button>
+            <a class="btn btn-primario" asp-action="Programar">@Html.Icono("truck") Programar entrega</a>
         </div>
     }
 </div>
+
+@if (puedeProgramar && porDespachar.Count > 0)
+{
+    <div class="alerta alerta-aviso" role="status">
+        @Html.Icono("info")
+        <span>@porDespachar.Count @(porDespachar.Count == 1 ? "pedido a domicilio espera" : "pedidos a domicilio esperan") que se programe la entrega.
+            <a asp-action="Programar">Programar ahora</a></span>
+    </div>
+}
 
 <section class="tarjeta">
     <div class="filtros">
@@ -37,15 +47,15 @@
                         <td>@e.Cliente</td>
                         <td>@e.Direccion</td>
                         <td class="nowrap">@Fmt.Fecha(e.Fecha)</td>
-                        <td>@e.ResponsableNombre</td>
+                        <td>@(string.IsNullOrEmpty(e.ResponsableNombre) ? Html.Estado("Sin responsable") : e.ResponsableNombre)</td>
                         <td>@Html.Estado(e.Estado)</td>
                         <td>@(e.Observacion ?? "—")</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Historial de cambios" aria-label="Historial de la entrega del pedido @e.Pedido">@Html.Icono("eye")</button>
-                                @if (esAdmin && e.Estado is "Programada" or "Reprogramada")
+                                <a class="btn-icono" asp-action="Historial" asp-route-id="@e.Id" title="Historial de cambios" aria-label="Historial de la entrega del pedido @e.Pedido">@Html.Icono("eye")</a>
+                                @if (puedeProgramar && e.Estado is "Programada" or "Reprogramada" or "No entregada")
                                 {
-                                    <button type="button" class="btn-icono" title="Reprogramar o reasignar" aria-label="Reprogramar entrega del pedido @e.Pedido">@Html.Icono("pencil")</button>
+                                    <a class="btn-icono" asp-action="Reprogramar" asp-route-id="@e.Id" title="Reprogramar o reasignar" aria-label="Reprogramar entrega del pedido @e.Pedido">@Html.Icono("calendar")</a>
                                 }
                             </div>
                         </td>

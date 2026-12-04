@@ -1,49 +1,40 @@
 @model RecuperarClaveForm
 @{
-    Layout = null;
+    Layout = "_LayoutCuenta";
+    ViewData["Titulo"] = "Recuperar contraseña";
 }
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Recuperar contraseña · Cfarm</title>
-    <partial name="_Fuentes" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-</head>
-<body class="pagina-login">
-    <partial name="_Iconos" />
-    <main class="login-caja">
-        <div class="login-marca">
-            <partial name="_Logo" model="@("grande")" />
-            <h1>Sistema Integral de Gestión</h1>
-        </div>
 
-        <div class="tarjeta">
-            <h2>Recuperar contraseña</h2>
-            @if (ViewBag.Enviado == true)
-            {
-                <div class="alerta alerta-ok" role="status">
-                    @Html.Icono("check")
-                    <span>Si el correo está registrado, recibirá un enlace de uso único para restablecer la contraseña.</span>
-                </div>
-            }
-            else
-            {
-                <p class="texto-suave">Ingrese el correo asociado a su cuenta. Le enviaremos un enlace de uso único.</p>
-                <form asp-action="RecuperarClave" method="post" novalidate>
-                    <div class="campo">
-                        <label asp-for="Correo">Correo registrado <span class="obligatorio" aria-hidden="true">*</span></label>
-                        <input asp-for="Correo" type="email" autocomplete="email" autofocus />
-                        <span asp-validation-for="Correo" class="campo-error"></span>
-                    </div>
-                    <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
-                    <button type="submit" class="btn btn-primario btn-bloque">Enviar enlace</button>
-                </form>
-            }
-            <a class="enlace-secundario" asp-action="Login">@Html.Icono("back", 16) Volver a iniciar sesión</a>
+<div class="tarjeta">
+    <h2>Recuperar contraseña</h2>
+    @if (ViewBag.Enviado == true)
+    {
+        <div class="alerta alerta-ok" role="status">
+            @Html.Icono("check")
+            <span>Si el correo está registrado y la cuenta está activa, recibirá un enlace de uso único para restablecer la contraseña. El enlace vence en 30 minutos.</span>
         </div>
-    </main>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-</body>
-</html>
+        @if (ViewBag.EnlaceDemo is string enlace)
+        {
+            <div class="alerta alerta-info" role="note">
+                @Html.Icono("info")
+                <span>
+                    Modo demostración: no hay servidor de correo configurado, así que el correo se guardó en <code>App_Data/Correos</code>.
+                    <a class="enlace-demo" href="@enlace">Abrir el enlace del correo</a>
+                </span>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="texto-suave">Ingrese el correo asociado a su cuenta. Le enviaremos un enlace de uso único.</p>
+        <form asp-action="RecuperarClave" method="post" novalidate>
+            <div class="campo">
+                <label asp-for="Correo">Correo registrado <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Correo" type="email" autocomplete="email" autofocus />
+                <span asp-validation-for="Correo" class="campo-error"></span>
+            </div>
+            <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+            <button type="submit" class="btn btn-primario btn-bloque">Enviar solicitud</button>
+        </form>
+    }
+    <a class="enlace-secundario" asp-action="Login">@Html.Icono("back", 16) Volver a iniciar sesión</a>
+</div>

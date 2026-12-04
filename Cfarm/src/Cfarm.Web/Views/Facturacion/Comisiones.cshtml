@@ -1,4 +1,4 @@
-@model List<Comision>
+﻿@model List<Comision>
 @{
     ViewData["Titulo"] = "Comisiones";
 }
@@ -8,10 +8,10 @@
         <p class="migas">Facturación y pagos</p>
         <h1>Comisiones de vendedores</h1>
     </div>
-    @if (User.IsInRole(Roles.Administrador))
+    @if (Sesion.Puede(Permisos.FacReglasComision))
     {
         <div class="acciones">
-            <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("pencil") Reglas de comisión</button>
+            <a class="btn btn-secundario" asp-action="ReglasComision">@Html.Icono("pencil") Reglas de comisión</a>
         </div>
     }
 </div>
@@ -35,8 +35,12 @@
                         <td>
                             @if (c.Estado == "Por liquidar")
                             {
-                                <button type="button" class="btn btn-secundario btn-sm"
-                                        data-confirmar="¿Liquidar @(Fmt.Crc(c.Monto)) a @(c.Vendedor) por @(c.Periodo)?">@Html.Icono("check") Liquidar</button>
+                                <form asp-action="Liquidar" method="post">
+                                    <input type="hidden" name="vendedor" value="@c.Vendedor" />
+                                    <input type="hidden" name="periodo" value="@c.Periodo" />
+                                    <button type="submit" class="btn btn-secundario btn-sm"
+                                            data-confirmar="¿Liquidar @(Fmt.Crc(c.Monto)) a @(c.Vendedor) por @(c.Periodo)?">@Html.Icono("check") Liquidar</button>
+                                </form>
                             }
                         </td>
                     </tr>

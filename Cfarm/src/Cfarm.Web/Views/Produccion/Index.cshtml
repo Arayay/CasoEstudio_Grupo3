@@ -65,10 +65,10 @@
                         <td>@Html.Estado(c.Estado)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Ver detalle" aria-label="Ver detalle de @c.Codigo">@Html.Icono("eye")</button>
+                                <a class="btn-icono" asp-action="Detalle" asp-route-id="@c.Id" title="Ver detalle" aria-label="Ver detalle de @c.Codigo">@Html.Icono("eye")</a>
                                 @if (c.Estado == "En proceso")
                                 {
-                                    <button type="button" class="btn-icono" title="Actualizar etapa" aria-label="Actualizar etapa de @c.Codigo">@Html.Icono("pencil")</button>
+                                    <a class="btn-icono" asp-action="Etapa" asp-route-id="@c.Id" title="Actualizar etapa" aria-label="Actualizar etapa de @c.Codigo">@Html.Icono("pencil")</a>
                                 }
                             </div>
                         </td>

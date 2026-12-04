@@ -2,13 +2,6 @@
 @{
     ViewData["Titulo"] = "Indicadores de ventas";
     var maxVendedor = Model.PorVendedor.Count == 0 ? 1 : Model.PorVendedor.Max(f => f.Importe);
-    string[] reportes =
-    [
-        "Ventas por período, cliente y vendedor", "Indicadores de ventas", "Movimientos de un producto",
-        "Saldos pendientes por cliente", "Seguimiento de entregas", "Compras por proveedor",
-        "Existencias por categoría", "Producción y cosechas por especie", "Comisiones por vendedor",
-        "Pedidos y reservas por estado"
-    ];
 }
 
 <div class="encabezado-pagina">
@@ -92,10 +85,5 @@
 
 <section class="tarjeta mt" aria-labelledby="t-catalogo">
     <h2 id="t-catalogo">Catálogo de reportes</h2>
-    <div class="accesos">
-        @foreach (var r in reportes)
-        {
-            <div class="acceso" style="font-weight:normal">@Html.Icono("chart") <span>@r</span></div>
-        }
-    </div>
+    <partial name="_CatalogoReportes" model="(List<DefinicionReporte>)ViewBag.Catalogo" />
 </section>

@@ -1,4 +1,4 @@
-@model List<ExistenciaVM>
+﻿@model List<ExistenciaVM>
 @{
     ViewData["Titulo"] = "Existencias";
     var categoria = ViewBag.Categoria as string;
@@ -11,7 +11,7 @@
         <p class="migas">Inventario y compras</p>
         <h1>Existencias</h1>
     </div>
-    @if (User.IsInRole(Roles.Administrador))
+    @if (Sesion.Puede(Permisos.InvProductos))
     {
         <div class="acciones">
             <a class="btn btn-secundario" asp-action="Productos">@Html.Icono("box") Productos</a>
@@ -79,7 +79,4 @@
             </tbody>
         </table>
     </div>
-    @if (!User.IsInRole(Roles.Administrador))
-    {
-    }
 </section>

@@ -1,7 +1,7 @@
-@model List<Rol>
+@model List<RolFilaVM>
 @{
     ViewData["Titulo"] = "Roles y permisos";
-    var modulos = Modulos.Todos;
+    var activos = Model.Where(f => f.Rol.Activo).ToList();
 }
 
 <div class="encabezado-pagina">
@@ -9,38 +9,37 @@
         <p class="migas">Usuarios y roles</p>
         <h1>Roles y permisos</h1>
     </div>
+    <div class="acciones">
+        <a class="btn btn-primario" asp-action="NuevoRol">@Html.Icono("plus") Crear rol</a>
+    </div>
 </div>
 
 <section class="tarjeta">
-    <h2>Acceso a módulos por rol</h2>
     <div class="tabla-contenedor">
-        <table class="tabla matriz">
-            <thead>
-                <tr>
-                    <th>Módulo</th>
-                    @foreach (var r in Model)
-                    {
-                        <th style="white-space:normal;text-align:center">@r.Nombre</th>
-                    }
-                </tr>
-            </thead>
+        <table class="tabla">
+            <thead><tr><th>Rol</th><th>Descripción</th><th class="num">Permisos</th><th class="num">Usuarios</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
             <tbody>
-                @foreach (var m in modulos)
+                @foreach (var f in Model)
                 {
-                    var roles = Acceso.Lista(m.Roles);
-                    <tr>
-                        <td>@Html.Icono(m.Icono, 18) @m.Nombre</td>
-                        @foreach (var r in Model)
-                        {
-                            if (roles.Contains(r.Nombre))
-                            {
-                                <td class="si">@Html.Icono("check", 18)<span class="sr-only">Sí</span></td>
-                            }
-                            else
-                            {
-                                <td class="no">—<span class="sr-only">No</span></td>
-                            }
-                        }
+                    var r = f.Rol;
+                    <tr class="@(r.Activo ? "" : "inactivo")">
+                        <td class="nowrap"><strong>@r.Nombre</strong>@if (!r.EsSistema) { <br /><small class="texto-suave">Creado por el administrador</small> }</td>
+                        <td>@r.Descripcion</td>
+                        <td class="num">@r.Permisos.Count</td>
+                        <td class="num"><a asp-action="Index" asp-route-rolId="@r.Id">@f.Usuarios</a></td>
+                        <td>@Html.Estado(r.Activo ? "Activo" : "Inactivo")</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <a class="btn-icono" asp-action="EditarRol" asp-route-id="@r.Id" title="Modificar" aria-label="Modificar el rol @r.Nombre">@Html.Icono("pencil")</a>
+                                @if (!r.EsSistema && f.Usuarios == 0)
+                                {
+                                    <form asp-action="EliminarRol" asp-route-id="@r.Id" method="post">
+                                        <button type="submit" class="btn-icono" title="Eliminar" aria-label="Eliminar el rol @r.Nombre"
+                                                data-confirmar="¿Eliminar el rol @(r.Nombre)? Esta acción no se puede deshacer.">@Html.Icono("trash")</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -49,14 +48,38 @@
 </section>
 
 <section class="tarjeta">
-    <h2>Descripción de los roles</h2>
+    <h2>Acceso a módulos por rol</h2>
+    <p class="texto-suave">Un módulo aparece en el menú cuando el rol tiene al menos uno de sus permisos.</p>
     <div class="tabla-contenedor">
-        <table class="tabla">
-            <thead><tr><th>Rol</th><th>Qué hace en el sistema</th></tr></thead>
+        <table class="tabla matriz">
+            <thead>
+                <tr>
+                    <th>Módulo</th>
+                    @foreach (var f in activos)
+                    {
+                        <th style="white-space:normal;text-align:center">@f.Rol.Nombre</th>
+                    }
+                </tr>
+            </thead>
             <tbody>
-                @foreach (var r in Model)
+                @foreach (var m in Modulos.Todos)
                 {
-                    <tr><td class="nowrap"><strong>@r.Nombre</strong></td><td>@r.Descripcion</td></tr>
+                    var permisos = m.PermisosDelModulo.ToList();
+                    <tr>
+                        <td>@Html.Icono(m.Icono, 18) @m.Nombre</td>
+                        @foreach (var f in activos)
+                        {
+                            var n = permisos.Count(f.Rol.Permisos.Contains);
+                            if (n > 0)
+                            {
+                                <td class="si" title="@n de @permisos.Count permisos">@Html.Icono("check", 18)<span class="sr-only">Sí, @n de @permisos.Count permisos</span></td>
+                            }
+                            else
+                            {
+                                <td class="no">—<span class="sr-only">No</span></td>
+                            }
+                        }
+                    </tr>
                 }
             </tbody>
         </table>

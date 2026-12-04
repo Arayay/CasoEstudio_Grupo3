@@ -1,7 +1,7 @@
-@model IntegracionesVM
+﻿@model IntegracionesVM
 @{
     ViewData["Titulo"] = "Integraciones";
-    var esAdmin = User.IsInRole(Roles.Administrador);
+    var esAdmin = Sesion.Puede(Permisos.IntAdministrar);
     string[] plataformas = ["Mi Pyme Store", "Odoo"];
 }
 
@@ -69,7 +69,7 @@
         <h2 id="t-errores">Errores de sincronización</h2>
         <div class="tabla-contenedor">
             <table class="tabla">
-                <thead><tr><th>Fecha</th><th>Plataforma</th><th>Registro</th><th>Identificador de origen</th><th>Mensaje</th><th>Estado</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Plataforma</th><th>Registro</th><th>Identificador de origen</th><th>Mensaje</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
                 <tbody>
                     @foreach (var e in Model.Errores)
                     {
@@ -80,6 +80,14 @@
                             <td class="nowrap">@e.IdOrigen</td>
                             <td>@e.Mensaje</td>
                             <td>@Html.Estado(e.Estado)</td>
+                            <td>
+                                @if (e.Estado == "Sin resolver")
+                                {
+                                    <form asp-action="Resolver" asp-route-id="@e.Id" method="post">
+                                        <button type="submit" class="btn btn-secundario btn-sm" data-confirmar="¿Marcar como resuelto el error de @(e.Plataforma) (@(e.Entidad))?">@Html.Icono("check") Resuelto</button>
+                                    </form>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>

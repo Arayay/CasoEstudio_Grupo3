@@ -3,9 +3,7 @@ namespace Cfarm.Web.Models;
 // Registros simplificados para el prototipo. Los nombres siguen el modelo de datos de las
 // historias de usuario; en el sistema real serán entidades de Entity Framework Core 10.
 
-public record Usuario(int Id, string NombreUsuario, string NombreCompleto, string Correo, string Rol, bool Activo, DateTime? UltimoAcceso);
-
-public record Rol(string Nombre, string Descripcion);
+// Usuario, Rol, TokenRecuperacion y RegistroBitacora están en Seguridad.cs.
 
 public record Producto(int Id, string Codigo, string Nombre, string Categoria, decimal PrecioDetalle, decimal CostoUnitario, bool Activo);
 
@@ -41,9 +39,23 @@ public record FuncionAgente(string Codigo, string Nombre, int Version, string Es
 public record Cliente(int Id, string Cedula, string Nombre, string Telefono, string Correo, string Tipo, string? ListaPrecios,
     decimal DescuentoLista, decimal LimiteCredito, decimal SaldoPendiente, bool Activo);
 
-public record Venta(int Id, string Numero, DateTime Fecha, string Cliente, string Vendedor, string Canal, string MetodoPago, decimal Total, string Estado);
+public record Venta(int Id, string Numero, DateTime Fecha, string Cliente, string Vendedor, string Canal, string MetodoPago, decimal Total, string Estado,
+    decimal? MontoRecibido = null, decimal? Vuelto = null, string? MotivoAnulacion = null);
 
-public record Pedido(int Id, string Numero, DateTime Fecha, string Cliente, string Origen, string TipoEntrega, DateOnly FechaAcordada, decimal Total, string Estado);
+public record Pedido(int Id, string Numero, DateTime Fecha, string Cliente, string Origen, string TipoEntrega, DateOnly FechaAcordada, decimal Total, string Estado,
+    string? Direccion = null, string? Observaciones = null);
+
+/// <summary>Línea de una venta, un pedido o una orden de compra.</summary>
+public record LineaDetalle(int ProductoId, string Producto, int Cantidad, decimal Precio)
+{
+    public decimal Importe => Cantidad * Precio;
+}
+
+/// <summary>HISTORIAL_ENTREGA (LOG-001, LOG-004, LOG-006).</summary>
+public record HistorialEntrega(int EntregaId, DateTime Fecha, string Usuario, string Estado, string Detalle);
+
+/// <summary>Pago recibido de una factura.</summary>
+public record Pago(int Id, int FacturaId, DateTime Fecha, decimal Monto, string Metodo, string? Referencia, string Usuario);
 
 public record Entrega(int Id, string Pedido, string Cliente, string Direccion, DateOnly Fecha, string Responsable, string ResponsableNombre, string Estado, string? Observacion);
 

@@ -35,7 +35,8 @@ public record IntegracionesVM(IReadOnlyList<Sincronizacion> Historial, IReadOnly
 public class LoginForm
 {
     [Required(ErrorMessage = "Campo obligatorio")]
-    [Display(Name = "Usuario")]
+    [StringLength(120, ErrorMessage = "Máximo 120 caracteres")]
+    [Display(Name = "Usuario o correo")]
     public string Usuario { get; set; } = "";
 
     [Required(ErrorMessage = "Campo obligatorio")]
@@ -54,6 +55,8 @@ public class RecuperarClaveForm
 
 public class ProductoForm
 {
+    public int? Id { get; set; }
+
     [Required(ErrorMessage = "Campo obligatorio")]
     [StringLength(20, ErrorMessage = "Máximo 20 caracteres")]
     [Display(Name = "Código")]

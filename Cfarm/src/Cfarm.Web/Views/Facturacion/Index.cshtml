@@ -1,4 +1,4 @@
-@model List<Factura>
+﻿@model List<Factura>
 @{
     ViewData["Titulo"] = "Facturas electrónicas";
 }
@@ -9,8 +9,8 @@
         <h1>Facturas electrónicas</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar pago</button>
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("receipt") Generar factura</button>
+        <a class="btn btn-secundario" asp-action="RegistrarPago">@Html.Icono("plus") Registrar pago</a>
+        <a class="btn btn-primario" asp-action="Generar">@Html.Icono("receipt") Generar factura</a>
     </div>
 </div>
 
@@ -37,7 +37,11 @@
                         <td>@Html.Estado(f.EstadoPago)</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Ver comprobante" aria-label="Ver comprobante @f.Consecutivo">@Html.Icono("eye")</button>
+                                <a class="btn-icono" asp-action="Comprobante" asp-route-id="@f.Id" title="Ver comprobante" aria-label="Ver comprobante @f.Consecutivo">@Html.Icono("eye")</a>
+                                @if (f.Saldo > 0 && f.EstadoHacienda != "Rechazada")
+                                {
+                                    <a class="btn-icono" asp-action="RegistrarPago" asp-route-facturaId="@f.Id" title="Registrar pago" aria-label="Registrar pago de @f.Consecutivo">@Html.Icono("plus")</a>
+                                }
                             </div>
                         </td>
                     </tr>

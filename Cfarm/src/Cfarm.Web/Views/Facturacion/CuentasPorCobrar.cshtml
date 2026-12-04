@@ -1,4 +1,4 @@
-@model List<Factura>
+﻿@model List<Factura>
 @{
     ViewData["Titulo"] = "Cuentas por cobrar";
     var hoy = DateOnly.FromDateTime(DateTime.Today);
@@ -30,7 +30,7 @@
     <div class="tabla-contenedor">
         <table class="tabla">
             <thead>
-                <tr><th>Cliente</th><th>Factura</th><th>Emisión</th><th>Vencimiento</th><th class="num">Total</th><th class="num">Saldo</th><th>Situación</th></tr>
+                <tr><th>Cliente</th><th>Factura</th><th>Emisión</th><th>Vencimiento</th><th class="num">Total</th><th class="num">Saldo</th><th>Situación</th><th><span class="sr-only">Acciones</span></th></tr>
             </thead>
             <tbody>
                 @foreach (var f in Model)
@@ -44,6 +44,12 @@
                         <td class="num">@Fmt.Crc(f.Total)</td>
                         <td class="num"><strong>@Fmt.Crc(f.Saldo)</strong></td>
                         <td>@Html.Estado(situacion)</td>
+                        <td>
+                            <div class="acciones-fila">
+                                <a class="btn-icono" asp-action="Comprobante" asp-route-id="@f.Id" title="Ver factura y pagos" aria-label="Ver factura de @f.Cliente">@Html.Icono("eye")</a>
+                                <a class="btn btn-secundario btn-sm" asp-action="RegistrarPago" asp-route-facturaId="@f.Id">Registrar pago</a>
+                            </div>
+                        </td>
                     </tr>
                 }
             </tbody>

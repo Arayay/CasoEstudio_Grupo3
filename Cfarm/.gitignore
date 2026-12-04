@@ -4,3 +4,7 @@ obj/
 *.user
 *.suo
 appsettings.*.local.json
+
+# Archivos generados por el prototipo en memoria
+src/Cfarm.Web/wwwroot/uploads/
+src/Cfarm.Web/App_Data/

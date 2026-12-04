@@ -1,0 +1,22 @@
+@model List<DefinicionReporte>
+
+@if (Model.Count == 0)
+{
+    <p class="texto-suave">Su rol no tiene reportes asignados.</p>
+}
+else
+{
+    <div class="reportes-catalogo">
+        @foreach (var r in Model)
+        {
+            <a class="reporte-ficha" asp-controller="Reportes" asp-action="Ver" asp-route-id="@r.Clave">
+                <span class="reporte-titulo">@Html.Icono("chart") <span>@r.Titulo</span></span>
+                <p>@r.Descripcion</p>
+                <span class="reporte-pie">
+                    <span>@r.Historia</span>
+                    <span class="reporte-formatos" title="Formatos de exportación">PDF · XLSX · CSV</span>
+                </span>
+            </a>
+        }
+    </div>
+}

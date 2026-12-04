@@ -9,8 +9,10 @@
         <h1>Agente de IA</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-secundario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("pencil") Reglas y ejemplos</button>
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("check") Validar versión</button>
+        <a class="btn btn-secundario" asp-action="Reglas">@Html.Icono("pencil") Reglas y ejemplos</a>
+        <form asp-action="Validar" method="post">
+            <button type="submit" class="btn btn-primario" data-confirmar="¿Validar las versiones pendientes y programar su ejecución?">@Html.Icono("check") Validar versión</button>
+        </form>
     </div>
 </div>
 
@@ -30,7 +32,7 @@
                 @foreach (var f in Model)
                 {
                     <tr>
-                        <td>@f.Nombre</td>
+                        <td><a asp-action="Reglas" asp-route-codigo="@f.Codigo">@f.Nombre</a></td>
                         <td class="num">v@(f.Version)</td>
                         <td>@Html.Estado(f.Estado)</td>
                         <td class="num">@f.IntervaloMinutos min</td>

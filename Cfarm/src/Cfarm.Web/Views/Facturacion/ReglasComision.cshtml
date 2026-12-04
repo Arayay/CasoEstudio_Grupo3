@@ -1,0 +1,36 @@
+@model List<ReglaComisionItem>
+@{
+    ViewData["Titulo"] = "Reglas de comisión";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Comisiones">Comisiones</a> / Reglas</p>
+        <h1>Reglas de comisión</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <p class="texto-suave">Porcentaje sobre las ventas pagadas de cada vendedor. El cambio se aplica a las comisiones que aún no se liquidan.</p>
+    <form asp-action="ReglasComision" method="post" novalidate>
+        <div asp-validation-summary="All" class="alerta alerta-error" role="alert"></div>
+        <div class="tabla-contenedor">
+            <table class="tabla tabla-lineas">
+                <thead><tr><th>Vendedor</th><th class="num">Porcentaje (%)</th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td>@Model[i].Vendedor<input type="hidden" name="reglas[@i].Vendedor" value="@Model[i].Vendedor" /></td>
+                            <td class="num"><input name="reglas[@i].Porcentaje" value="@Model[i].Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" max="30" step="0.5" aria-label="Porcentaje de @Model[i].Vendedor" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Comisiones">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar reglas</button>
+        </div>
+    </form>
+</section>

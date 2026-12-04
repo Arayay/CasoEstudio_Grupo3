@@ -1,0 +1,71 @@
+@model ClienteForm
+@{
+    var nuevo = Model.Id is null;
+    ViewData["Titulo"] = nuevo ? "Registrar cliente" : "Modificar cliente";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Clientes</a> / @(nuevo ? "Registrar" : Model.Nombre)</p>
+        <h1>@ViewData["Titulo"]</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="Guardar" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Cedula">Cédula <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Cedula" placeholder="1-1234-0567" autocomplete="off" />
+                <span asp-validation-for="Cedula" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Nombre">Nombre o razón social <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Nombre" autocomplete="off" />
+                <span asp-validation-for="Nombre" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Telefono">Teléfono <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Telefono" type="text" inputmode="tel" placeholder="8888-8888" />
+                <span asp-validation-for="Telefono" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Correo">Correo <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Correo" type="email" />
+                <span asp-validation-for="Correo" class="campo-error"></span>
+            </div>
+            <div class="campo completo">
+                <span class="etiqueta">Tipo de cliente <span class="obligatorio" aria-hidden="true">*</span></span>
+                <div class="opciones-radio">
+                    <label><input type="radio" asp-for="Tipo" value="Detalle" /> Detalle</label>
+                    <label><input type="radio" asp-for="Tipo" value="Mayorista" /> Mayorista</label>
+                </div>
+                <span asp-validation-for="Tipo" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="ListaPrecios">Lista de precios (mayorista)</label>
+                <select asp-for="ListaPrecios">
+                    <option value="">Seleccione…</option>
+                    <option value="Mayorista A">Mayorista A (−15 %)</option>
+                    <option value="Mayorista B">Mayorista B (−10 %)</option>
+                </select>
+                <span asp-validation-for="ListaPrecios" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="LimiteCredito">Límite de crédito (₡)</label>
+                <input asp-for="LimiteCredito" type="number" min="0" step="1000" inputmode="decimal" />
+                <span class="ayuda">Solo aplica a mayoristas.</span>
+                <span asp-validation-for="LimiteCredito" class="campo-error"></span>
+            </div>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

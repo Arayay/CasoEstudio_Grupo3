@@ -1,4 +1,4 @@
-@model PuntoDeVentaVM
+﻿@model PuntoDeVentaVM
 @using System.Text.Json
 @{
     ViewData["Titulo"] = "Punto de venta";
@@ -67,7 +67,18 @@
                     <option>Tarjeta</option>
                     <option>SINPE Móvil</option>
                     <option>Transferencia</option>
+                    <option>Crédito</option>
                 </select>
+            </div>
+
+            <div id="caja-vuelto" data-vuelto data-total="0" hidden>
+                <div class="campo">
+                    <label for="montoRecibido">Monto recibido (₡) <span class="obligatorio" aria-hidden="true">*</span></label>
+                    <input type="number" id="montoRecibido" name="montoRecibido" min="0" step="0.01" inputmode="decimal" data-monto-recibido />
+                </div>
+                <div class="totales" aria-live="polite">
+                    <div class="total"><span>Vuelto</span><span class="vuelto" data-vuelto-salida>—</span></div>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primario btn-bloque" id="confirmar" disabled>@Html.Icono("check") Confirmar venta</button>

@@ -1,0 +1,41 @@
+@model FacturaForm
+@{
+    ViewData["Titulo"] = "Generar factura";
+    var ventas = ViewBag.Ventas as IReadOnlyList<Venta> ?? [];
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Facturas electrónicas</a> / Generar</p>
+        <h1>Generar factura electrónica</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    @if (ventas.Count == 0)
+    {
+        <div class="alerta alerta-info" role="status">@Html.Icono("info") <span>Todas las ventas confirmadas ya tienen factura.</span></div>
+        <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Volver</a>
+    }
+    else
+    {
+        <form asp-action="Generar" method="post" novalidate>
+            <div class="campo">
+                <label asp-for="VentaId">Venta confirmada sin factura <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="VentaId">
+                    <option value="">Seleccione…</option>
+                    @foreach (var v in ventas)
+                    {
+                        <option value="@v.Id">@v.Numero · @v.Cliente · @Fmt.Crc(v.Total) · @v.MetodoPago</option>
+                    }
+                </select>
+                <span class="ayuda">Las ventas a crédito generan una factura a 30 días; las demás, de contado.</span>
+                <span asp-validation-for="VentaId" class="campo-error"></span>
+            </div>
+            <div class="barra-acciones">
+                <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+                <button type="submit" class="btn btn-primario">@Html.Icono("receipt") Generar y enviar a Hacienda</button>
+            </div>
+        </form>
+    }
+</section>

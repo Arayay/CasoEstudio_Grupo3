@@ -1,0 +1,29 @@
+@model RestablecerClaveForm
+@{
+    Layout = "_LayoutCuenta";
+    ViewData["Titulo"] = "Restablecer contraseña";
+}
+
+<div class="tarjeta">
+    <h2>Restablecer contraseña</h2>
+    <form asp-action="Restablecer" method="post" novalidate>
+        <input type="hidden" asp-for="Token" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+
+        <div class="campo">
+            <label asp-for="Clave">Nueva contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input asp-for="Clave" autocomplete="new-password" autofocus />
+            <partial name="_ReglasClave" model="@("Clave")" />
+            <span asp-validation-for="Clave" class="campo-error"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="ConfirmarClave">Confirmar contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input asp-for="ConfirmarClave" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmarClave" class="campo-error"></span>
+        </div>
+
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+        <button type="submit" class="btn btn-primario btn-bloque">Guardar contraseña</button>
+    </form>
+    <a class="enlace-secundario" asp-action="Login">@Html.Icono("back", 16) Volver a iniciar sesión</a>
+</div>

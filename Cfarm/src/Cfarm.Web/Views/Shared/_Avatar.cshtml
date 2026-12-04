@@ -1,0 +1,12 @@
+@model Usuario?
+@if (Model is not null)
+{
+    if (!string.IsNullOrEmpty(Model.FotoRuta))
+    {
+        <img class="avatar" src="@Model.FotoRuta" alt="" width="36" height="36" />
+    }
+    else
+    {
+        <span class="avatar avatar-iniciales" aria-hidden="true">@Model.Iniciales</span>
+    }
+}

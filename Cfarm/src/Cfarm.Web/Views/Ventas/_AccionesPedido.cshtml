@@ -1,0 +1,40 @@
+@model Pedido
+@{
+    var siguiente = Model.Estado switch
+    {
+        "Pendiente" => "Pasar a preparación",
+        "Preparación" => Model.TipoEntrega == "Domicilio" ? "Marcar listo para despacho" : "Marcar listo para retiro",
+        _ => null
+    };
+    var cancelable = Model.Estado is not ("Completado" or "Cancelado" or "En ruta");
+}
+@if (siguiente is not null || Model.Estado == "Listo para retiro" || cancelable)
+{
+    <section class="tarjeta mt">
+        <h2>Acciones</h2>
+        <div class="acciones" style="display:flex;flex-wrap:wrap;gap:10px">
+            @if (siguiente is not null)
+            {
+                <form asp-action="AvanzarPedido" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primario">@Html.Icono("check") @siguiente</button>
+                </form>
+            }
+            @if (Model.Estado == "Listo para retiro")
+            {
+                <form asp-action="RegistrarRetiro" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primario" data-confirmar="¿Registrar que el cliente retiró el pedido @(Model.Numero)?">@Html.Icono("check") Registrar retiro</button>
+                </form>
+            }
+            @if (Model.Estado == "Listo para despacho" && Sesion.Puede(Permisos.LogProgramar))
+            {
+                <a class="btn btn-secundario" asp-controller="Logistica" asp-action="Programar" asp-route-pedidoId="@Model.Id">@Html.Icono("truck") Programar entrega</a>
+            }
+            @if (cancelable)
+            {
+                <form asp-action="CancelarPedido" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-peligro" data-confirmar="¿Cancelar el pedido @(Model.Numero)? Se liberan las reservas.">@Html.Icono("x") Cancelar pedido</button>
+                </form>
+            }
+        </div>
+    </section>
+}

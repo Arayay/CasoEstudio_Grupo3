@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Cfarm.Data/Cfarm.Data.csproj" />
     <Project Path="src/Cfarm.Web/Cfarm.Web.csproj" />
   </Folder>
 </Solution>

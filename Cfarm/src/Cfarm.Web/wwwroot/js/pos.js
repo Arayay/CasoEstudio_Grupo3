@@ -116,15 +116,30 @@
 
         notaCliente.textContent = porcentaje ? `Se aplica la lista de precios de mayorista (${porcentaje} % sobre precio de detalle).` : "";
         campoLineas.value = JSON.stringify([...carrito].map(([id, cantidad]) => ({ id, cantidad })));
-        btnConfirmar.disabled = carrito.size === 0 || !selPago.value;
+
+        // VEN-013: en efectivo se pide el monto recibido y se muestra el vuelto al digitarlo.
+        const total = Math.round((base + impuesto) * 100) / 100;
+        const efectivo = selPago.value === "Efectivo";
+        cajaVuelto.hidden = !efectivo;
+        montoRecibido.required = efectivo;
+        cajaVuelto.setAttribute("data-total", String(total));
+        cajaVuelto.dispatchEvent(new Event("total-cambiado"));
+        const recibido = parseFloat(montoRecibido.value);
+        const faltaEfectivo = efectivo && (isNaN(recibido) || recibido < total);
+
+        btnConfirmar.disabled = carrito.size === 0 || !selPago.value || faltaEfectivo;
         pintarProductos();
     }
+
+    const cajaVuelto = document.getElementById("caja-vuelto");
+    const montoRecibido = document.getElementById("montoRecibido");
+    montoRecibido.addEventListener("input", actualizar);
 
     buscador.addEventListener("input", pintarProductos);
     selCliente.addEventListener("change", actualizar);
     selPago.addEventListener("change", actualizar);
     form.addEventListener("submit", (e) => {
-        if (carrito.size === 0 || !selPago.value) e.preventDefault();
+        if (carrito.size === 0 || !selPago.value || btnConfirmar.disabled) e.preventDefault();
     });
 
     actualizar();

@@ -1,9 +1,9 @@
-@model InicioVM
+﻿@model InicioVM
 @{
     ViewData["Titulo"] = "Inicio";
-    var nombre = User.FindFirst("NombreCompleto")?.Value ?? User.Identity?.Name;
-    var esComercial = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Vendedor) || User.IsInRole(Roles.Colaborador);
-    var modulos = Modulos.ParaUsuario(User).ToList();
+    var nombre = Sesion.Usuario?.Nombre ?? User.Identity?.Name;
+    var esComercial = Sesion.Puede(Permisos.VenPuntoVenta);
+    var modulos = Modulos.ParaUsuario(Sesion).ToList();
 }
 
 <div class="encabezado-pagina">
@@ -46,7 +46,7 @@
 }
 
 <div class="rejilla-2">
-    @if (User.IsInRole(Roles.Administrador))
+    @if (Model.Alertas.Count > 0 || Sesion.Puede(Permisos.IaMonitoreo))
     {
         <section class="tarjeta" aria-labelledby="titulo-alertas">
             <div class="tarjeta-encabezado">
@@ -113,7 +113,7 @@
     <div class="accesos">
         @foreach (var m in modulos)
         {
-            <a class="acceso" asp-controller="@m.Controlador" asp-action="@m.OpcionesPara(User).First().Accion">
+            <a class="acceso" asp-controller="@m.Controlador" asp-action="@m.OpcionesPara(Sesion).First().Accion">
                 @Html.Icono(m.Icono, 24) <span>@m.Nombre</span>
             </a>
         }

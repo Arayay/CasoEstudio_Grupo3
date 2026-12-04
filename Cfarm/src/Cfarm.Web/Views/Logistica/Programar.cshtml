@@ -1,0 +1,72 @@
+@model ProgramarEntregaForm
+@{
+    ViewData["Titulo"] = "Programar entrega";
+    var pedidos = ViewBag.Pedidos as IReadOnlyList<Pedido> ?? [];
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Entregas</a> / Programar</p>
+        <h1>Programar entrega</h1>
+    </div>
+</div>
+
+@if (pedidos.Count == 0)
+{
+    <div class="alerta alerta-info" role="status">@Html.Icono("info") <span>No hay pedidos a domicilio pendientes de despacho.</span></div>
+    <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Volver</a>
+}
+else
+{
+    <section class="tarjeta">
+        <h2>Pedidos por despachar</h2>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Fecha de entrega</th><th>Estado</th><th><span class="sr-only">Elegir</span></th></tr></thead>
+                <tbody>
+                    @foreach (var p in pedidos)
+                    {
+                        var alerta = p.FechaAcordada < hoy ? "Atrasado" : p.FechaAcordada == hoy ? "Vence hoy" : null;
+                        <tr class="@(p.Id == Model.PedidoId ? "resaltado" : "")">
+                            <td class="nowrap">@p.Numero</td>
+                            <td>@p.Cliente</td>
+                            <td>@(p.Direccion ?? "—")</td>
+                            <td class="nowrap">@Fmt.Fecha(p.FechaAcordada) @if (alerta is not null) { @Html.Estado(alerta) }</td>
+                            <td>@Html.Estado(p.Estado)</td>
+                            <td><a class="btn btn-secundario btn-sm" asp-action="Programar" asp-route-pedidoId="@p.Id">Elegir</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta formulario mt">
+        <form asp-action="Programar" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+            <div class="form-grid">
+                <div class="campo">
+                    <label asp-for="PedidoId">Pedido <span class="obligatorio" aria-hidden="true">*</span></label>
+                    <select asp-for="PedidoId">
+                        @foreach (var p in pedidos)
+                        {
+                            <option value="@p.Id">@p.Numero · @p.Cliente</option>
+                        }
+                    </select>
+                    <span asp-validation-for="PedidoId" class="campo-error"></span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Fecha">Fecha programada <span class="obligatorio" aria-hidden="true">*</span></label>
+                    <input asp-for="Fecha" type="date" min="@hoy.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Fecha" class="campo-error"></span>
+                </div>
+                <partial name="_Repartidores" model="Model" />
+            </div>
+            <div class="barra-acciones">
+                <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+                <button type="submit" class="btn btn-primario">@Html.Icono("truck") Guardar entrega</button>
+            </div>
+        </form>
+    </section>
+}

@@ -1,0 +1,40 @@
+@model ProgramarEntregaForm
+@{
+    var e = (Entrega)ViewBag.Entrega;
+    ViewData["Titulo"] = "Reprogramar o reasignar entrega";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Entregas</a> / Pedido @e.Pedido</p>
+        <h1>Reprogramar o reasignar entrega</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <dl class="ficha" style="margin-bottom:20px">
+        <div><dt>Cliente</dt><dd>@e.Cliente</dd></div>
+        <div><dt>Dirección</dt><dd>@e.Direccion</dd></div>
+        <div><dt>Fecha actual</dt><dd>@Fmt.Fecha(e.Fecha)</dd></div>
+        <div><dt>Estado</dt><dd>@Html.Estado(e.Estado)</dd></div>
+        @if (e.Observacion is not null) { <div><dt>Observación</dt><dd>@e.Observacion</dd></div> }
+    </dl>
+
+    <form asp-action="Reprogramar" method="post" novalidate>
+        <input type="hidden" asp-for="EntregaId" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Fecha">Fecha programada <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="Fecha" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span class="ayuda">Si solo cambia el responsable, deje la misma fecha.</span>
+                <span asp-validation-for="Fecha" class="campo-error"></span>
+            </div>
+            <partial name="_Repartidores" model="Model" />
+        </div>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

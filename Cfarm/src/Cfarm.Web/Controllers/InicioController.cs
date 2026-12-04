@@ -1,4 +1,4 @@
-using Cfarm.Web.Infrastructure;
+﻿using Cfarm.Web.Infrastructure;
 using Cfarm.Web.Models;
 using Cfarm.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Cfarm.Web.Controllers;
 
-public class InicioController(DatosDemo datos) : Controller
+public class InicioController(DatosDemo datos, SesionActual sesion) : Controller
 {
     public IActionResult Index()
     {
@@ -15,7 +15,15 @@ public class InicioController(DatosDemo datos) : Controller
         var importe = ventasHoy.Sum(v => v.Total);
 
         var alertas = new List<AlertaVM>();
-        if (User.IsInRole(Roles.Administrador))
+        if (sesion.Puede(Permisos.SegUsuarios))
+        {
+            var pendientes = datos.Usuarios.Count(u => u.Pendiente);
+            if (pendientes > 0)
+                alertas.Add(new("aviso", $"{pendientes} cuenta(s) nueva(s) esperan aprobación.", "Usuarios", "Index"));
+        }
+        if (sesion.Puede(Permisos.LogProgramar) && datos.PedidosPorDespachar().Count > 0)
+            alertas.Add(new("aviso", $"{datos.PedidosPorDespachar().Count} pedido(s) a domicilio sin entrega programada.", "Logistica", "Programar"));
+        if (sesion.Puede(Permisos.IaMonitoreo))
         {
             foreach (var acuario in datos.Acuarios)
             {

@@ -9,7 +9,7 @@
         <h1>Especies de plantas acuáticas</h1>
     </div>
     <div class="acciones">
-        <button type="button" class="btn btn-primario" disabled title="Disponible en el desarrollo del módulo">@Html.Icono("plus") Registrar especie</button>
+        <a class="btn btn-primario" asp-action="NuevaEspecie">@Html.Icono("plus") Registrar especie</a>
     </div>
 </div>
 
@@ -35,12 +35,18 @@
                         <td>@Html.Estado(e.Activa ? "Activa" : "Inactiva")</td>
                         <td>
                             <div class="acciones-fila">
-                                <button type="button" class="btn-icono" title="Modificar" aria-label="Modificar @e.NombreComun">@Html.Icono("pencil")</button>
-                                @if (e.Activa)
-                                {
-                                    <button type="button" class="btn-icono" title="Desactivar" aria-label="Desactivar @e.NombreComun"
-                                            data-confirmar="¿Desactivar la especie @(e.NombreComun)? No podrá usarse en cultivos nuevos; su historial se conserva.">@Html.Icono("lock")</button>
-                                }
+                                <a class="btn-icono" asp-action="EditarEspecie" asp-route-id="@e.Id" title="Modificar" aria-label="Modificar @e.NombreComun">@Html.Icono("pencil")</a>
+                                <form asp-action="EstadoEspecie" asp-route-id="@e.Id" asp-route-activa="@(!e.Activa)" method="post">
+                                    @if (e.Activa)
+                                    {
+                                        <button type="submit" class="btn-icono" title="Desactivar" aria-label="Desactivar @e.NombreComun"
+                                                data-confirmar="¿Desactivar la especie @(e.NombreComun)? No podrá usarse en cultivos nuevos; su historial se conserva.">@Html.Icono("lock")</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn-icono" title="Activar" aria-label="Activar @e.NombreComun">@Html.Icono("check")</button>
+                                    }
+                                </form>
                             </div>
                         </td>
                     </tr>

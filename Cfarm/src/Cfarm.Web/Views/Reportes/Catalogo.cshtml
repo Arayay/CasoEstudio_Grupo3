@@ -1,0 +1,16 @@
+@model List<DefinicionReporte>
+@{
+    ViewData["Titulo"] = "Catálogo de reportes";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">Reportes</p>
+        <h1>Catálogo de reportes</h1>
+        <p class="texto-suave" style="margin:4px 0 0">Elija un reporte, ajuste los filtros y pulse Consultar. Los resultados se pueden exportar a PDF, Excel (XLSX) o CSV.</p>
+    </div>
+</div>
+
+<section class="tarjeta">
+    <partial name="_CatalogoReportes" model="Model" />
+</section>

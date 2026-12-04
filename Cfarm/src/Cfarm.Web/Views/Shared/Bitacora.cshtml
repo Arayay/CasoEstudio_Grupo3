@@ -1,0 +1,123 @@
+@model BitacoraVM
+@{
+    ViewData["Titulo"] = Model.Titulo;
+    var f = Model.Filtro;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas">@Model.Migas</p>
+        <h1>@Model.Titulo</h1>
+    </div>
+</div>
+
+<section class="tarjeta" style="margin-bottom:20px">
+    <form method="get" class="filtros" role="search" style="margin:0">
+        <div class="campo">
+            <label for="desde">Fecha inicial <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="date" id="desde" name="desde" value="@f.Desde?.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="campo">
+            <label for="hasta">Fecha final <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="date" id="hasta" name="hasta" value="@f.Hasta?.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="campo">
+            <label for="usuarioId">Cuenta</label>
+            <select id="usuarioId" name="usuarioId">
+                <option value="">Todas</option>
+                @foreach (var u in Model.Usuarios)
+                {
+                    <option value="@u.Id" selected="@(u.Id == f.UsuarioId)">@u.NombreUsuario</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="accion">Acción</label>
+            <select id="accion" name="accion">
+                <option value="">Todas</option>
+                @foreach (var a in Model.Acciones)
+                {
+                    <option selected="@(a == f.Accion)">@a</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="tabla">Tabla afectada</label>
+            <select id="tabla" name="tabla">
+                <option value="">Todas</option>
+                @foreach (var t in Model.Tablas)
+                {
+                    <option selected="@(t == f.Tabla)">@t</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="idRegistro">Id. del registro</label>
+            <input type="search" id="idRegistro" name="idRegistro" value="@f.IdRegistro" />
+        </div>
+        <button type="submit" class="btn btn-secundario">@Html.Icono("search") Consultar</button>
+    </form>
+</section>
+
+@if (Model.Error is not null)
+{
+    <div class="alerta alerta-error" role="alert">@Html.Icono("alert") <span>@Model.Error</span></div>
+}
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Fecha y hora</th><th>Cuenta</th><th>Acción</th><th>Tabla</th><th>Id. registro</th><th>Id. operación</th><th>Detalle</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Registros.Count == 0)
+                {
+                    <tr><td colspan="7" class="tabla-vacia">No hay cambios registrados con esos criterios.</td></tr>
+                }
+                @foreach (var b in Model.Registros)
+                {
+                    <tr>
+                        <td class="nowrap">@Fmt.FechaHora(b.FechaHora)</td>
+                        <td class="nowrap">@b.Usuario</td>
+                        <td>@Html.Estado(b.Accion)</td>
+                        <td class="nowrap">@b.Tabla</td>
+                        <td class="nowrap">@b.IdRegistro</td>
+                        <td class="nowrap"><code>@b.IdOperacion</code></td>
+                        <td>@b.Detalle</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="paginacion">
+        <span>@Model.Total registros · página @f.Pagina de @Model.Paginas</span>
+        <span>
+            @if (f.Pagina > 1)
+            {
+                <a class="btn btn-secundario btn-sm" href="?@(Consulta(f, f.Pagina - 1))">Anterior</a>
+            }
+            @if (f.Pagina < Model.Paginas)
+            {
+                <a class="btn btn-secundario btn-sm" href="?@(Consulta(f, f.Pagina + 1))">Siguiente</a>
+            }
+        </span>
+    </div>
+</section>
+
+@functions {
+    private static string Consulta(FiltroBitacora f, int pagina)
+    {
+        var partes = new List<string>
+        {
+            "desde=" + f.Desde?.ToString("yyyy-MM-dd"),
+            "hasta=" + f.Hasta?.ToString("yyyy-MM-dd"),
+            "pagina=" + pagina
+        };
+        if (f.UsuarioId is int u) partes.Add("usuarioId=" + u);
+        if (!string.IsNullOrEmpty(f.Accion)) partes.Add("accion=" + Uri.EscapeDataString(f.Accion));
+        if (!string.IsNullOrEmpty(f.Tabla)) partes.Add("tabla=" + Uri.EscapeDataString(f.Tabla));
+        if (!string.IsNullOrEmpty(f.IdRegistro)) partes.Add("idRegistro=" + Uri.EscapeDataString(f.IdRegistro));
+        return string.Join("&", partes);
+    }
+}

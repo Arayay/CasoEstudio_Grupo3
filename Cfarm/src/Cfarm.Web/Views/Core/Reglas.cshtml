@@ -1,0 +1,60 @@
+@model ReglasAgenteForm
+@{
+    ViewData["Titulo"] = "Reglas y ejemplos";
+    var funciones = ViewBag.Funciones as List<FuncionAgente> ?? [];
+    var actual = (FuncionAgente)ViewBag.Funcion;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Agente">Agente de IA</a> / Reglas y ejemplos</p>
+        <h1>Reglas y ejemplos</h1>
+    </div>
+</div>
+
+<section class="tarjeta" style="margin-bottom:20px">
+    <form method="get" class="filtros" style="margin:0">
+        <div class="campo" style="min-width:320px">
+            <label for="codigo">Función</label>
+            <select id="codigo" name="codigo">
+                @foreach (var f in funciones)
+                {
+                    <option value="@f.Codigo" selected="@(f.Codigo == actual.Codigo)">@f.Codigo · @f.Nombre</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Abrir</button>
+    </form>
+</section>
+
+<section class="tarjeta formulario">
+    <dl class="ficha" style="margin-bottom:20px">
+        <div><dt>Función</dt><dd>@actual.Nombre</dd></div>
+        <div><dt>Versión actual</dt><dd>v@(actual.Version)</dd></div>
+        <div><dt>Validación</dt><dd>@Html.Estado(actual.Estado)</dd></div>
+    </dl>
+    <form asp-action="Reglas" method="post" novalidate>
+        <input type="hidden" asp-for="Codigo" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="campo">
+            <label asp-for="Reglas">Reglas <span class="obligatorio" aria-hidden="true">*</span></label>
+            <textarea asp-for="Reglas" rows="5"></textarea>
+            <span asp-validation-for="Reglas" class="campo-error"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Ejemplos">Ejemplos</label>
+            <textarea asp-for="Ejemplos" rows="4"></textarea>
+            <span asp-validation-for="Ejemplos" class="campo-error"></span>
+        </div>
+        <div class="campo" style="max-width:240px">
+            <label asp-for="IntervaloMinutos">Intervalo de ejecución (minutos)</label>
+            <input asp-for="IntervaloMinutos" type="number" min="5" max="1440" step="5" />
+            <span asp-validation-for="IntervaloMinutos" class="campo-error"></span>
+        </div>
+        <div class="alerta alerta-info">@Html.Icono("info") <span>Al guardar se crea la versión v@(actual.Version + 1), que queda sin validar y no se ejecuta hasta que se valide.</span></div>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Agente">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar versión</button>
+        </div>
+    </form>
+</section>

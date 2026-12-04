@@ -1,0 +1,25 @@
+@model Venta
+@if (Model.Estado == "Abierta" && Sesion.Puede(Permisos.VenPuntoVenta))
+{
+    <section class="tarjeta mt">
+        <h2>Venta abierta</h2>
+        <p class="texto-suave">La venta quedó abierta en el punto de venta. Confírmela cuando el cliente haya pagado.</p>
+        <form asp-action="Confirmar" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-primario" data-confirmar="¿Confirmar la venta @(Model.Numero) por @(Fmt.Crc(Model.Total))?">@Html.Icono("check") Confirmar venta</button>
+        </form>
+    </section>
+}
+@if (Model.Estado == "Confirmada" && Sesion.Puede(Permisos.VenAnular))
+{
+    <section class="tarjeta mt" id="anular">
+        <h2>Anular venta</h2>
+        <p class="texto-suave">La anulación corrige un error de registro: devuelve las unidades al inventario y queda en la bitácora.</p>
+        <form asp-action="Anular" asp-route-id="@Model.Id" method="post" novalidate>
+            <div class="campo">
+                <label for="motivo">Motivo <span class="obligatorio" aria-hidden="true">*</span></label>
+                <textarea id="motivo" name="motivo" rows="2" maxlength="300" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-peligro" data-confirmar="¿Anular la venta @(Model.Numero) por @(Fmt.Crc(Model.Total))? Esta acción no se puede deshacer.">@Html.Icono("lock") Anular venta</button>
+        </form>
+    </section>
+}

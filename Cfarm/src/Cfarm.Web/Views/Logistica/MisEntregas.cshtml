@@ -1,4 +1,4 @@
-@model List<Entrega>
+﻿@model List<Entrega>
 @{
     ViewData["Titulo"] = "Mis entregas";
 }
@@ -34,12 +34,32 @@
             <div class="acciones">
                 @if (e.Estado is "Programada" or "Reprogramada")
                 {
-                    <button type="button" class="btn btn-primario btn-sm">@Html.Icono("truck") Salir a ruta</button>
+                    <form asp-action="ActualizarMiEntrega" asp-route-id="@e.Id" method="post">
+                        <input type="hidden" name="accion" value="ruta" />
+                        <button type="submit" class="btn btn-primario btn-sm">@Html.Icono("truck") Salir a ruta</button>
+                    </form>
                 }
                 @if (e.Estado == "En ruta")
                 {
-                    <button type="button" class="btn btn-primario btn-sm" data-confirmar="¿Marcar como entregado el pedido @(e.Pedido)?">@Html.Icono("check") Entregado</button>
-                    <button type="button" class="btn btn-peligro btn-sm" data-confirmar="¿Registrar que el pedido @(e.Pedido) no pudo entregarse?">@Html.Icono("alert") No entregado</button>
+                    <form asp-action="ActualizarMiEntrega" asp-route-id="@e.Id" method="post">
+                        <input type="hidden" name="accion" value="entregada" />
+                        <div class="campo" style="margin-bottom:8px">
+                            <label for="recibe-@e.Id">Quién recibió</label>
+                            <input type="text" id="recibe-@e.Id" name="observacion" maxlength="120" placeholder="Nombre de quien recibe" />
+                        </div>
+                        <button type="submit" class="btn btn-primario btn-sm" data-confirmar="¿Marcar como entregado el pedido @(e.Pedido)?">@Html.Icono("check") Entregado</button>
+                    </form>
+                    <details>
+                        <summary class="btn btn-peligro btn-sm">@Html.Icono("alert") No entregado</summary>
+                        <form asp-action="ActualizarMiEntrega" asp-route-id="@e.Id" method="post" style="margin-top:8px">
+                            <input type="hidden" name="accion" value="no-entregada" />
+                            <div class="campo">
+                                <label for="motivo-@e.Id">Motivo <span class="obligatorio" aria-hidden="true">*</span></label>
+                                <input type="text" id="motivo-@e.Id" name="observacion" maxlength="200" required />
+                            </div>
+                            <button type="submit" class="btn btn-peligro btn-sm" data-confirmar="¿Registrar que el pedido @(e.Pedido) no pudo entregarse?">Registrar no entrega</button>
+                        </form>
+                    </details>
                 }
             </div>
         </article>

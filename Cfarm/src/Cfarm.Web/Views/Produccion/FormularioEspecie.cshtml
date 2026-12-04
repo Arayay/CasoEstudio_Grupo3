@@ -1,0 +1,41 @@
+@model EspecieForm
+@{
+    var nueva = Model.Id is null;
+    ViewData["Titulo"] = nueva ? "Registrar especie" : "Modificar especie";
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Especies">Especies</a> / @(nueva ? "Registrar" : Model.NombreComun)</p>
+        <h1>@ViewData["Titulo"]</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <form asp-action="GuardarEspecie" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="NombreCientifico">Nombre científico <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="NombreCientifico" placeholder="Ej.: Rotala rotundifolia" autocomplete="off" />
+                <span asp-validation-for="NombreCientifico" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="NombreComun">Nombre común <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="NombreComun" autocomplete="off" />
+                <span asp-validation-for="NombreComun" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="DiasEstimados">Días estimados a venta <span class="obligatorio" aria-hidden="true">*</span></label>
+                <input asp-for="DiasEstimados" type="number" min="1" max="720" step="1" />
+                <span asp-validation-for="DiasEstimados" class="campo-error"></span>
+            </div>
+        </div>
+        <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Especies">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,58 @@
+@model EtapaCultivoForm
+@{
+    var c = (Cultivo)ViewBag.Cultivo;
+    ViewData["Titulo"] = "Actualizar cultivo";
+    var vivas = c.CantidadPlantada - c.Perdidas - c.Cosechadas;
+}
+
+<div class="encabezado-pagina">
+    <div>
+        <p class="migas"><a asp-action="Index">Cultivos</a> / @c.Codigo</p>
+        <h1>Actualizar cultivo @c.Codigo</h1>
+    </div>
+</div>
+
+<section class="tarjeta formulario">
+    <dl class="ficha" style="margin-bottom:20px">
+        <div><dt>Especie</dt><dd>@c.Especie</dd></div>
+        <div><dt>Espacio</dt><dd>@c.Espacio</dd></div>
+        <div><dt>Unidades vivas</dt><dd>@vivas</dd></div>
+        <div><dt>Etapa actual</dt><dd>@Html.Estado(c.Etapa)</dd></div>
+    </dl>
+
+    <form asp-action="Etapa" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alerta alerta-error" role="alert"></div>
+        <div class="form-grid">
+            <div class="campo">
+                <label asp-for="Etapa">Etapa <span class="obligatorio" aria-hidden="true">*</span></label>
+                <select asp-for="Etapa">
+                    @foreach (var e in Cfarm.Web.Controllers.ProduccionController.Etapas)
+                    {
+                        <option value="@e">@e</option>
+                    }
+                </select>
+                <span asp-validation-for="Etapa" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="PerdidasNuevas">Pérdidas nuevas</label>
+                <input asp-for="PerdidasNuevas" type="number" min="0" max="@vivas" step="1" />
+                <span asp-validation-for="PerdidasNuevas" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="CosechadasNuevas">Unidades cosechadas</label>
+                <input asp-for="CosechadasNuevas" type="number" min="0" max="@vivas" step="1" />
+                <span class="ayuda">Las unidades cosechadas ingresan al inventario del Área de venta.</span>
+                <span asp-validation-for="CosechadasNuevas" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <span class="etiqueta">Cierre</span>
+                <label class="casilla"><input asp-for="Finalizar" /> Finalizar el cultivo</label>
+            </div>
+        </div>
+        <div class="barra-acciones">
+            <a class="btn btn-secundario" asp-action="Index">@Html.Icono("back") Salir sin guardar</a>
+            <button type="submit" class="btn btn-primario">@Html.Icono("check") Guardar</button>
+        </div>
+    </form>
+</section>
