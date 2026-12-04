@@ -19,7 +19,7 @@
             <select id="codigo" name="codigo">
                 @foreach (var f in funciones)
                 {
-                    <option value="@f.Codigo" selected="@(f.Codigo == actual.Codigo)">@f.Codigo · @f.Nombre</option>
+                    <option value="@f.Codigo" selected="@(f.Codigo == actual.Codigo)">@f.Nombre</option>
                 }
             </select>
         </div>

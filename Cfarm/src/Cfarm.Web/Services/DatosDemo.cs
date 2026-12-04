@@ -155,11 +155,11 @@ public partial class DatosDemo
 
         FuncionesAgente =
         [
-            new("COR-002", "Centralizar lecturas de temperatura y humedad (MOES)", 3, "Validada", 15, ahora.AddMinutes(11), "Exitosa"),
-            new("COR-003", "Revisar conexión y errores de dispositivos", 2, "Validada", 30, ahora.AddMinutes(24), "Con advertencias"),
-            new("COR-004", "Consolidar información por acuario", 1, "Validada", 60, ahora.AddMinutes(41), "Exitosa"),
-            new("COR-005", "Identificar tendencias ambientales", 1, "No validada", 360, null, "Pendiente"),
-            new("COR-006", "Centralizar estados de iluminación", 2, "Validada", 15, ahora.AddMinutes(9), "Exitosa")
+            new("lecturas", "Centralizar lecturas de temperatura y humedad (MOES)", 3, "Validada", 15, ahora.AddMinutes(11), "Exitosa"),
+            new("dispositivos", "Revisar conexión y errores de dispositivos", 2, "Validada", 30, ahora.AddMinutes(24), "Con advertencias"),
+            new("consolidacion", "Consolidar información por acuario", 1, "Validada", 60, ahora.AddMinutes(41), "Exitosa"),
+            new("tendencias", "Identificar tendencias ambientales", 1, "No validada", 360, null, "Pendiente"),
+            new("iluminacion", "Centralizar estados de iluminación", 2, "Validada", 15, ahora.AddMinutes(9), "Exitosa")
         ];
 
         Clientes =

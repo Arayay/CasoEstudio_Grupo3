@@ -16,8 +16,8 @@ public record OpcionFiltro(string Valor, string Texto);
 public record FiltroReporte(string Nombre, string Etiqueta, string Tipo, string? Valor,
     bool Obligatorio = false, IReadOnlyList<OpcionFiltro>? Opciones = null, string? TextoTodos = "Todos");
 
-/// <summary>Entrada del catálogo de reportes: qué es, de qué historia sale y qué permisos lo abren.</summary>
-public record DefinicionReporte(string Clave, string Titulo, string Historia, string Descripcion, string[] Permisos);
+/// <summary>Entrada del catálogo de reportes: qué es y qué permisos lo abren.</summary>
+public record DefinicionReporte(string Clave, string Titulo, string Descripcion, string[] Permisos);
 
 /// <summary>Resultado de un reporte, el mismo para la pantalla y para PDF, Excel y CSV.</summary>
 public class ReporteVM

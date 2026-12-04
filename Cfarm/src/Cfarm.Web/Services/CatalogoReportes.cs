@@ -1,4 +1,4 @@
-using Cfarm.Web.Infrastructure;
+﻿using Cfarm.Web.Infrastructure;
 using Cfarm.Web.Models;
 
 namespace Cfarm.Web.Services;
@@ -12,25 +12,25 @@ public class CatalogoReportes(DatosDemo datos)
 {
     public static readonly DefinicionReporte[] Definiciones =
     [
-        new("ventas", "Ventas por período, cliente y vendedor", "REP-001",
+        new("ventas", "Ventas por período, cliente y vendedor",
             "Ventas registradas en un período, con filtro opcional por cliente y vendedor.", [Permisos.RepConsultas]),
-        new("indicadores", "Indicadores de ventas", "REP-002",
+        new("indicadores", "Indicadores de ventas",
             "Cantidad de ventas, importe acumulado y ticket promedio por moneda y estado.", [Permisos.RepIndicadores]),
-        new("movimientos", "Movimientos de un producto", "REP-003",
+        new("movimientos", "Movimientos de un producto",
             "Entradas y salidas de un producto en un período, en orden cronológico.", [Permisos.RepMovimientos]),
-        new("saldos", "Saldos pendientes por cliente", "REP-004",
+        new("saldos", "Saldos pendientes por cliente",
             "Documentos con saldo pendiente de un cliente y el total por moneda.", [Permisos.RepConsultas]),
-        new("seguimiento", "Seguimiento de entregas", "REP-005",
+        new("seguimiento", "Seguimiento de entregas",
             "Estado actual de una entrega y la secuencia de cambios registrados.", [Permisos.RepSeguimiento]),
-        new("compras", "Compras por proveedor", "Complementario",
+        new("compras", "Compras por proveedor",
             "Órdenes de compra agrupadas por proveedor en un período.", [Permisos.RepConsultas]),
-        new("existencias", "Existencias por categoría", "Complementario",
+        new("existencias", "Existencias por categoría",
             "Existencia física, reservada y disponible por producto, agrupada por categoría.", [Permisos.RepConsultas]),
-        new("produccion", "Producción y cosechas por especie", "Complementario",
+        new("produccion", "Producción y cosechas por especie",
             "Plantas sembradas, pérdidas, cosechadas e ingresadas al inventario por especie.", [Permisos.RepConsultas]),
-        new("comisiones", "Comisiones por vendedor", "Complementario",
+        new("comisiones", "Comisiones por vendedor",
             "Ventas pagadas, porcentaje y monto de comisión por vendedor y período.", [Permisos.RepConsultas]),
-        new("pedidos", "Pedidos y reservas por estado", "Complementario",
+        new("pedidos", "Pedidos y reservas por estado",
             "Pedidos del período por estado y tipo de entrega, con el total reservado en bodega.", [Permisos.RepConsultas])
     ];
 

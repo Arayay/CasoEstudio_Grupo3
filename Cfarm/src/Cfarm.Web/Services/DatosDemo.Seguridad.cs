@@ -356,7 +356,7 @@ public partial class DatosDemo
         {
             var rol = BuscarRol(id);
             if (rol is null) return "El rol no existe.";
-            if (rol.EsSistema) return "Los roles definidos en el DN01 no se eliminan; puede desactivarlos.";
+            if (rol.EsSistema) return "Los roles del sistema no se eliminan; puede desactivarlos.";
             if (Usuarios.Any(u => u.RolId == id)) return "El rol tiene usuarios asignados. Cámbielos de rol antes de eliminarlo.";
             RolesSistema.Remove(rol);
             AnotarBitacora(actor.Id, actor.NombreUsuario, ModuloBitacora.Seguridad, "DELETE", "ROL", rol.Id.ToString(), $"Rol {rol.Nombre} eliminado");

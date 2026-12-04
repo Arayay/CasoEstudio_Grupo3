@@ -117,7 +117,7 @@
         notaCliente.textContent = porcentaje ? `Se aplica la lista de precios de mayorista (${porcentaje} % sobre precio de detalle).` : "";
         campoLineas.value = JSON.stringify([...carrito].map(([id, cantidad]) => ({ id, cantidad })));
 
-        // VEN-013: en efectivo se pide el monto recibido y se muestra el vuelto al digitarlo.
+        // En efectivo se pide el monto recibido y se muestra el vuelto al digitarlo.
         const total = Math.round((base + impuesto) * 100) / 100;
         const efectivo = selPago.value === "Efectivo";
         cajaVuelto.hidden = !efectivo;

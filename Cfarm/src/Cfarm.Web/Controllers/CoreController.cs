@@ -48,7 +48,7 @@ public class CoreController(DatosDemo datos, SesionActual sesion) : Controller
             return View(form);
         }
         var f = datos.FuncionesAgente.First(x => x.Codigo == form.Codigo);
-        TempData["Exito"] = $"Reglas guardadas: {f.Codigo} pasa a la versión {f.Version}. Valídela para que vuelva a ejecutarse.";
+        TempData["Exito"] = $"Reglas guardadas: «{f.Nombre}» pasa a la versión {f.Version}. Valídela para que vuelva a ejecutarse.";
         return RedirectToAction(nameof(Agente));
     }
 

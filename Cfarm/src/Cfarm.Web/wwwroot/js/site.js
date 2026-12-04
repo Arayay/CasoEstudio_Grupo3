@@ -1,4 +1,4 @@
-// Cfarm · Interacciones del navegador (DN01 4.3: confirmaciones, filtros, campos incompletos).
+// Cfarm · Interacciones del navegador: confirmaciones, filtros, campos incompletos.
 // Las validaciones del navegador solo ayudan al usuario; el servidor vuelve a comprobar todo.
 (function () {
     "use strict";
@@ -117,7 +117,7 @@
         });
     });
 
-    // Punto de venta: vuelto = monto recibido − total, calculado al digitar (VEN-013)
+    // Punto de venta: vuelto = monto recibido − total, calculado al digitar
     document.querySelectorAll("[data-vuelto]").forEach((caja) => {
         const recibido = caja.querySelector("[data-monto-recibido]");
         const salida = caja.querySelector("[data-vuelto-salida]");

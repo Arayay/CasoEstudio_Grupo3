@@ -28,7 +28,7 @@ public static class ExportadorReportes
 
     private static IEnumerable<string> Encabezado(ReporteVM vm)
     {
-        yield return vm.Definicion.Historia.StartsWith("REP-") ? $"{vm.Definicion.Titulo} ({vm.Definicion.Historia})" : vm.Definicion.Titulo;
+        yield return vm.Definicion.Titulo;
         if (vm.Subtitulo is not null) yield return vm.Subtitulo;
         yield return "Filtros: " + string.Join(" · ", vm.FiltrosAplicados);
         yield return $"Generado el {vm.Generado:dd/MM/yyyy HH:mm} por {vm.GeneradoPor ?? "—"}";
